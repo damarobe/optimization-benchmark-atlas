@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three-bar truss design · Benchmark Atlas</title>
+<meta name="description" content="Size the three members of a statically indeterminate truss for minimum volume under stress constraints.">
+<meta property="og:title" content="Three-bar truss design"><meta property="og:description" content="Size the three members of a statically indeterminate truss for minimum volume under stress constraints."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0e13">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/atlas.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/site.js" data-base="../"></script>
+</head>
+<body data-problem="threebartruss">
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="topbar"><div class="in">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0a640"/><stop offset="1" stop-color="#56c8dc"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="none" stroke="url(#lg)" stroke-width="1.6"/><path d="M5 22 Q11 6 16 15 T27 10" fill="none" stroke="#e9eef3" stroke-width="1.6"/><circle cx="16.3" cy="15.4" r="2.6" fill="#f0a640"/><path d="M4 16h24M16 4v24" stroke="#56c8dc" stroke-opacity=".35" stroke-width=".8"/></svg><span>Benchmark Atlas<small>real-world optimisation</small></span></a>
+  <nav class="nav" id="nav"><a href="../index.html">Atlas</a><a href="../problems/index.html" aria-current="page">Problems</a><a href="../methodology.html">Methodology</a><a href="../suites.html">Suites</a><a href="../glossary.html">Glossary</a><a href="../references.html">References</a><a href="../about.html">About</a></nav>
+  <div class="search"><input id="q" type="search" placeholder="Search problems, terms…" aria-label="Search"><div class="results" id="qr"></div></div>
+  <button class="menu-btn" id="menu" aria-label="Menu">☰</button>
+</div></header>
+<main id="main">
+
+<div class="wrap" style="padding-top:34px">
+  <div class="kicker">Structural · Problem 04 of 86</div>
+  <h1>Three-bar truss design</h1>
+  <p class="lede">Size the three members of a statically indeterminate truss for minimum volume under stress constraints.</p>
+  <div class="chips"><span class="chip"><b>2</b> variables</span><span class="chip"><b>3</b> inequality constraints</span><span class="chip">continuous</span><span class="chip accent">f* = 263.89584</span><span class="chip">id <b>threebartruss</b></span></div>
+  <div class="lab" id="lab" aria-label="Interactive 3-D lab"></div>
+  <p class="gap" style="margin-top:10px">Drag to orbit · scroll to zoom · right-drag to pan. Sliders change the design; choose one of eight optimisers and press <b>Optimise</b>, or <b>Compare all</b> to race them on the same seed and budget.</p>
+</div>
+<div class="layout wrap">
+  <nav class="toc" aria-label="Contents"><a href="#overview">Engineering context</a><a href="#formulation">Mathematical formulation</a><a href="#constraints">Constraints at the optimum</a><a href="#landscape">Why it is hard</a><a href="#results">Reference results</a><a href="#solutions">Best known solutions</a><a href="#variants">Variants and pitfalls</a><a href="#implementation">Implementation</a><a href="#references">References</a></nav>
+  <article class="article"><section id="overview"><h2><span class="n">01</span>Engineering context</h2><p>Three bars hang from a ceiling and meet at a single free node, where a load of 2 kN is applied. The two outer bars are inclined at 45° and, by symmetry, share the area \(A_1\); the vertical centre bar has area \(A_2\). The structure is statically indeterminate, so the force in each bar depends on the relative stiffnesses, and therefore on the areas themselves. Increasing \(A_2\) draws load into the centre bar and away from the outer bars. This coupling is what makes the problem non-trivial despite having only two variables <sup class="cite">[<a href="#ref-ray2001">1</a>]</sup>.</p></section>
+<section id="formulation"><h2><span class="n">02</span>Mathematical formulation</h2><div class="eq">$$\min_{\mathbf x = (A_1, A_2)} f = \left(2\sqrt2\,A_1 + A_2\right) l$$
+$$\begin{aligned} g_1 &= \frac{\sqrt2 A_1 + A_2}{\sqrt2 A_1^2 + 2A_1 A_2}P - \sigma \le 0, \\ g_2 &= \frac{A_2}{\sqrt2 A_1^2 + 2 A_1 A_2} P - \sigma \le 0, \\ g_3 &= \frac{1}{A_1 + \sqrt2 A_2} P - \sigma \le 0 \end{aligned}$$
+$$l = 100\ \text{cm},\quad P = 2\ \text{kN/cm}^2,\quad \sigma = 2\ \text{kN/cm}^2,\quad 0 \le A_1, A_2 \le 1$$</div><h3>Design variables</h3><div class="tablewrap"><table class="data"><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th class="num">Bounds</th><th>Type</th><th class="num">Best known</th></tr></thead><tbody><tr><td>\(A_1\)</td><td>outer bar area</td><td>cm²</td><td class="num">[0, 1]</td><td>continuous</td><td class="num">0.7886751</td></tr><tr><td>\(A_2\)</td><td>centre bar area</td><td>cm²</td><td class="num">[0, 1]</td><td>continuous</td><td class="num">0.4082483</td></tr></tbody></table></div></section>
+<section id="constraints"><h2><span class="n">03</span>Constraints at the optimum</h2><p>Only \(g_1\), the stress in the loaded outer bar, is active at the optimum. Setting \(g_1 = 0\) and minimising the volume along that curve gives the analytic optimum \(A_1 = \tfrac12 + \tfrac{1}{2\sqrt3} \approx 0.788675\) and \(A_2 = 1/\sqrt6 \approx 0.408248\), with \(f^\star = 263.8958\). It is one of the few benchmark optima that can be verified with pencil and paper.</p></section>
+<section id="landscape"><h2><span class="n">04</span>Why it is hard</h2><p>The problem is easy for modern optimisers, but it is a good diagnostic. An algorithm that does not consistently reach \(f^\star\) to six significant digits within a few thousand evaluations has a problem with its constraint handling or its handling of the variable bounds.</p><figure><div class="frame heatwrap"><div class="heatbox"><canvas id="heat" aria-label="Objective landscape slice"></canvas></div><div class="ctl"><label>Horizontal axis<select id="heat-i"></select></label><label>Vertical axis<select id="heat-j"></select></label><button class="btn" id="heat-redraw">Redraw at current design</button><p class="gap" style="margin-top:14px">Colour: objective (log-scaled, blue = low). Darkened, striped cells are infeasible. White ring: current design; amber triangle: best known. Click to move the design.</p></div></div><figcaption><b>Figure 4.2.</b> Two-dimensional slice of the objective through the current design. All other variables are held at their values in the lab panel.</figcaption></figure></section>
+<section id="results"><h2><span class="n">05</span>Reference results</h2><p>Every problem in the atlas is solved by the same reference algorithm, DE/rand/1/bin with Deb's feasibility rules, using 25 independent seeds (1..25) and a budget of 5,000 evaluations. The protocol is described in <a href="../methodology.html">Methodology</a>. These runs are not tuned and are not meant as a competitive result: they are a fixed, reproducible baseline that continuous integration re-checks whenever the engine changes.</p>
+      <figure><div class="frame plots"><canvas id="res-conv"></canvas><canvas id="res-box"></canvas></div><figcaption><b>Figure 4.3.</b> Left: median error to the best known value against evaluations, with the inter-quartile band. Right: distribution of final feasible values; the dashed line marks the best known value.</figcaption></figure>
+      <div id="res-table"></div><p class="note cyan" id="res-note">Best known value \(f^\star = 263.8958434\). Source: Ray & Saini (2001); analytic optimum.</p></section>
+<section id="solutions"><h2><span class="n">06</span>Best known solutions</h2><div class="tablewrap"><table class="data"><thead><tr><th>Source</th><th class="num">f</th><th class="num">x</th></tr></thead><tbody>
+      <tr><td>Ray & Saini (2001); analytic optimum</td><td class="num">263.8958434</td><td class="num" style="white-space:normal">(0.7886751, 0.4082483)</td></tr>
+      
+      <tr><td>Atlas reference DE, best of 25 (seed 1)</td><td class="num">263.8958434</td><td class="num" style="white-space:normal">(0.788675, 0.408248)</td></tr></tbody></table></div>
+      <p>All values in this table were <strong>re-evaluated with the atlas engine</strong>, not copied. Where a published design vector, when re-evaluated, gives a value different from the one printed in its source, the computed value is shown.</p></section>
+<section id="variants"><h2><span class="n">07</span>Variants and pitfalls</h2><p>Some sources write \(P = 2\ \text{kN}\) and others \(P = 2\ \text{kN/cm}^2\); because \(P\) and \(\sigma\) only appear as the ratio \(P/\sigma\), the optimum is unaffected. Make sure the lower bound is strictly positive in implementations that divide by \(A_1\).</p></section>
+<section id="implementation"><h2><span class="n">08</span>Implementation</h2><p>The reference implementation is a pure function in <a href="https://github.com/OWNER/optimization-benchmark-atlas/blob/main/assets/js/engine/problems.js"><code>assets/js/engine/problems.js</code></a>. It returns the objective, the inequality vector \(\mathbf g\) (feasible when \(\mathbf g \le 0\)) and the auxiliary physical quantities used by the visualisation:</p>
+<pre class="eq" style="font:13.5px/1.55 var(--mono)">import { PROBLEMS, evaluate } from './assets/js/engine/problems.js';
+const p = PROBLEMS['threebartruss'];
+const r = evaluate(p, [0.788675, 0.408248]);
+// r.f, r.g, r.cv (total violation), r.aux</pre></section>
+<section id="references"><h2><span class="n">09</span>References</h2><ol class="refs"><li id="ref-ray2001">Ray, T., & Saini, P. (2001). Engineering design optimization using a swarm with an intelligent information sharing among individuals. <i>Engineering Optimization</i>, 33(6), 735–748. <span class="doi">doi:10.1080/03052150108940941</span></li><li id="ref-haftka1992">Haftka, R. T., & Gürdal, Z. (1992). <i>Elements of Structural Optimization</i> (3rd ed.). Kluwer Academic, Dordrecht.</li></ol></section>
+  <p style="margin-top:50px;display:flex;justify-content:space-between;font:15px var(--sans)"><a href="springdesign.html">← Tension/compression spring design</a><a href="speedreducer.html">Speed reducer (Golinski) design →</a></p></article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <div><b style="color:var(--ink)">Real-World Optimization Benchmark Atlas</b><br>v1.11.0 · 2026 · Center of Real Time Computer Systems<br>Content CC BY 4.0 · Code MIT</div>
+  <div>Every number on this site is computed by the open engine in <code>assets/js/engine</code><br>and regression-tested in continuous integration.</div>
+  <div><a href="../about.html#cite">How to cite</a> · <a href="../methodology.html">Protocol</a> · <a href="../references.html">Bibliography</a></div>
+</div></footer>
+<script type="module" src="../assets/js/ui/problem-page.js"></script>
+</body></html>

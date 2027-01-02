@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inverse kinematics of a 6-DOF arm (UR5) · Benchmark Atlas</title>
+<meta name="description" content="Find the six joint angles of a UR5 industrial arm that place its gripper at a target position and orientation.">
+<meta property="og:title" content="Inverse kinematics of a 6-DOF arm (UR5)"><meta property="og:description" content="Find the six joint angles of a UR5 industrial arm that place its gripper at a target position and orientation."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0e13">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/atlas.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/site.js" data-base="../"></script>
+</head>
+<body data-problem="ik6dof">
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="topbar"><div class="in">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0a640"/><stop offset="1" stop-color="#56c8dc"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="none" stroke="url(#lg)" stroke-width="1.6"/><path d="M5 22 Q11 6 16 15 T27 10" fill="none" stroke="#e9eef3" stroke-width="1.6"/><circle cx="16.3" cy="15.4" r="2.6" fill="#f0a640"/><path d="M4 16h24M16 4v24" stroke="#56c8dc" stroke-opacity=".35" stroke-width=".8"/></svg><span>Benchmark Atlas<small>real-world optimisation</small></span></a>
+  <nav class="nav" id="nav"><a href="../index.html">Atlas</a><a href="../problems/index.html" aria-current="page">Problems</a><a href="../methodology.html">Methodology</a><a href="../suites.html">Suites</a><a href="../glossary.html">Glossary</a><a href="../references.html">References</a><a href="../about.html">About</a></nav>
+  <div class="search"><input id="q" type="search" placeholder="Search problems, terms…" aria-label="Search"><div class="results" id="qr"></div></div>
+  <button class="menu-btn" id="menu" aria-label="Menu">☰</button>
+</div></header>
+<main id="main">
+
+<div class="wrap" style="padding-top:34px">
+  <div class="kicker">Robotics · Problem 15 of 86</div>
+  <h1>Inverse kinematics of a 6-DOF arm (UR5)</h1>
+  <p class="lede">Find the six joint angles of a UR5 industrial arm that place its gripper at a target position and orientation.</p>
+  <div class="chips"><span class="chip"><b>6</b> variables</span><span class="chip"><b>0</b> inequality constraints</span><span class="chip">continuous</span><span class="chip accent">f* = 0</span><span class="chip">id <b>ik6dof</b></span></div>
+  <div class="lab" id="lab" aria-label="Interactive 3-D lab"></div>
+  <p class="gap" style="margin-top:10px">Drag to orbit · scroll to zoom · right-drag to pan. Sliders change the design; choose one of eight optimisers and press <b>Optimise</b>, or <b>Compare all</b> to race them on the same seed and budget.</p>
+</div>
+<div class="layout wrap">
+  <nav class="toc" aria-label="Contents"><a href="#overview">Engineering context</a><a href="#formulation">Mathematical formulation</a><a href="#constraints">Structure of the problem</a><a href="#landscape">Why it is hard</a><a href="#results">Reference results</a><a href="#solutions">Best known solutions</a><a href="#variants">Variants and pitfalls</a><a href="#implementation">Implementation</a><a href="#references">References</a></nav>
+  <article class="article"><section id="overview"><h2><span class="n">01</span>Engineering context</h2><p>Inverse kinematics (IK) is the problem of finding joint angles \(\mathbf q\) for which the forward kinematics \(\mathbf T(\mathbf q)\) reaches a desired end-effector pose \(\mathbf T^\star\) <sup class="cite">[<a href="#ref-craig2005">1</a>, <a href="#ref-siciliano2009">2</a>]</sup>. For a six-axis arm with a spherical-type wrist, closed-form solutions exist, but the general problem is often posed as nonlinear least squares and solved numerically. As an optimisation benchmark it is interesting because it has <strong>multiple global optima</strong>: a UR5 can typically reach a given pose in up to eight configurations (shoulder left/right, elbow up/down, wrist flipped or not).</p>
+<p>The atlas models the Universal Robots UR5 with its published Denavit–Hartenberg parameters <sup class="cite">[<a href="#ref-ur">3</a>]</sup>. The target pose was generated from a known configuration \(\mathbf q^\star\), so \(f^\star = 0\) is certified. In the 3-D view the translucent gripper marks the target, and the label reports the position error in millimetres and the orientation error. Optimisation runs often converge to a <em>different</em> configuration from \(\mathbf q^\star\) that reaches the same pose: compare the final joint angles with the <em>Best known</em> design.</p></section>
+<section id="formulation"><h2><span class="n">02</span>Mathematical formulation</h2><div class="eq">$$\mathbf T_0^6(\mathbf q) = \prod_{i=1}^{6} \begin{bmatrix} \cos q_i & -\sin q_i\cos\alpha_i & \sin q_i \sin\alpha_i & a_i\cos q_i\\ \sin q_i & \cos q_i\cos\alpha_i & -\cos q_i\sin\alpha_i & a_i \sin q_i\\ 0 & \sin\alpha_i & \cos\alpha_i & d_i\\ 0&0&0&1\end{bmatrix}$$
+$$\min_{\mathbf q \in [-\pi,\pi]^6} f(\mathbf q) = \lVert \mathbf p(\mathbf q) - \mathbf p^\star \rVert^2 + \ell_c^2\,\lVert \mathbf R(\mathbf q) - \mathbf R^\star \rVert_F^2,\qquad \ell_c = 0.1\ \text{m}$$
+<p class="gap">UR5 DH parameters: d = (0.089159, 0, 0, 0.10915, 0.09465, 0.0823) m; a = (0, −0.425, −0.39225, 0, 0, 0) m; α = (π/2, 0, 0, π/2, −π/2, 0). Target generated from q* = (0.4, −1.1, 1.3, −0.9, −1.4, 0.6) rad.</p></div><h3>Design variables</h3><div class="tablewrap"><table class="data"><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th class="num">Bounds</th><th>Type</th><th class="num">Best known</th></tr></thead><tbody><tr><td>\(q_1\)</td><td>joint 1 angle</td><td>rad</td><td class="num">[-3.142, 3.142]</td><td>continuous</td><td class="num">0.4</td></tr><tr><td>\(q_2\)</td><td>joint 2 angle</td><td>rad</td><td class="num">[-3.142, 3.142]</td><td>continuous</td><td class="num">-1.1</td></tr><tr><td>\(q_3\)</td><td>joint 3 angle</td><td>rad</td><td class="num">[-3.142, 3.142]</td><td>continuous</td><td class="num">1.3</td></tr><tr><td>\(q_4\)</td><td>joint 4 angle</td><td>rad</td><td class="num">[-3.142, 3.142]</td><td>continuous</td><td class="num">-0.9</td></tr><tr><td>\(q_5\)</td><td>joint 5 angle</td><td>rad</td><td class="num">[-3.142, 3.142]</td><td>continuous</td><td class="num">-1.4</td></tr><tr><td>\(q_6\)</td><td>joint 6 angle</td><td>rad</td><td class="num">[-3.142, 3.142]</td><td>continuous</td><td class="num">0.6</td></tr></tbody></table></div></section>
+<section id="constraints"><h2><span class="n">03</span>Structure of the problem</h2><p>Joint limits are the only constraints. The real UR5 allows ±2π on every joint; restricting to ±π keeps the benchmark compact without removing any reachable pose. Self-collision is not modelled. The characteristic length \(\ell_c\) converts orientation error into an equivalent distance: an orientation error of \(\lVert\Delta\mathbf R\rVert_F = 0.01\) weighs the same as a 1 mm position error.</p></section>
+<section id="landscape"><h2><span class="n">04</span>Why it is hard</h2><p>The objective is smooth but periodic and multimodal, with up to eight exact zeros inside the box and saddles between them. Because there are several exact solutions, IK is a useful problem for <em>niching</em> algorithms, which aim to return several distinct optima from one run.</p><figure><div class="frame heatwrap"><div class="heatbox"><canvas id="heat" aria-label="Objective landscape slice"></canvas></div><div class="ctl"><label>Horizontal axis<select id="heat-i"></select></label><label>Vertical axis<select id="heat-j"></select></label><button class="btn" id="heat-redraw">Redraw at current design</button><p class="gap" style="margin-top:14px">Colour: objective (log-scaled, blue = low). Darkened, striped cells are infeasible. White ring: current design; amber triangle: best known. Click to move the design.</p></div></div><figcaption><b>Figure 15.2.</b> Two-dimensional slice of the objective through the current design. All other variables are held at their values in the lab panel.</figcaption></figure></section>
+<section id="results"><h2><span class="n">05</span>Reference results</h2><p>Every problem in the atlas is solved by the same reference algorithm, DE/rand/1/bin with Deb's feasibility rules, using 25 independent seeds (1..25) and a budget of 50,000 evaluations. The protocol is described in <a href="../methodology.html">Methodology</a>. These runs are not tuned and are not meant as a competitive result: they are a fixed, reproducible baseline that continuous integration re-checks whenever the engine changes.</p>
+      <figure><div class="frame plots"><canvas id="res-conv"></canvas><canvas id="res-box"></canvas></div><figcaption><b>Figure 15.3.</b> Left: median error to the best known value against evaluations, with the inter-quartile band. Right: distribution of final feasible values; the dashed line marks the best known value.</figcaption></figure>
+      <div id="res-table"></div><p class="note cyan" id="res-note">Best known value \(f^\star = 0\). Source: Atlas instance; target pose generated from a known configuration.</p></section>
+<section id="solutions"><h2><span class="n">06</span>Best known solutions</h2><div class="tablewrap"><table class="data"><thead><tr><th>Source</th><th class="num">f</th><th class="num">x</th></tr></thead><tbody>
+      <tr><td>Atlas instance; target pose generated from a known configuration</td><td class="num">0</td><td class="num" style="white-space:normal">(0.4, -1.1, 1.3, -0.9, -1.4, 0.6)</td></tr>
+      
+      <tr><td>Atlas reference DE, best of 25 (seed 18)</td><td class="num">3.081487911e-34</td><td class="num" style="white-space:normal">(0.4, 0.139091, -1.3, 0.460909, -1.4, 0.6)</td></tr></tbody></table></div>
+      <p>All values in this table were <strong>re-evaluated with the atlas engine</strong>, not copied. Where a published design vector, when re-evaluated, gives a value different from the one printed in its source, the computed value is shown.</p></section>
+<section id="variants"><h2><span class="n">07</span>Variants and pitfalls</h2><p>Weighted pseudoinverse and damped least-squares methods solve IK in a few iterations from a good initial guess. The benchmark instead deliberately starts from random configurations. Extensions add obstacle avoidance or joint-limit margins as constraints, or ask for the minimum-norm motion from a current configuration.</p></section>
+<section id="implementation"><h2><span class="n">08</span>Implementation</h2><p>The reference implementation is a pure function in <a href="https://github.com/OWNER/optimization-benchmark-atlas/blob/main/assets/js/engine/problems.js"><code>assets/js/engine/problems.js</code></a>. It returns the objective, the inequality vector \(\mathbf g\) (feasible when \(\mathbf g \le 0\)) and the auxiliary physical quantities used by the visualisation:</p>
+<pre class="eq" style="font:13.5px/1.55 var(--mono)">import { PROBLEMS, evaluate } from './assets/js/engine/problems.js';
+const p = PROBLEMS['ik6dof'];
+const r = evaluate(p, [0.4, -1.1, 1.3, -0.9, -1.4, 0.6]);
+// r.f, r.g, r.cv (total violation), r.aux</pre></section>
+<section id="references"><h2><span class="n">09</span>References</h2><ol class="refs"><li id="ref-craig2005">Craig, J. J. (2005). <i>Introduction to Robotics: Mechanics and Control</i> (3rd ed.). Pearson Prentice Hall.</li><li id="ref-siciliano2009">Siciliano, B., Sciavicco, L., Villani, L., & Oriolo, G. (2009). <i>Robotics: Modelling, Planning and Control</i>. Springer.</li><li id="ref-ur">Universal Robots. <i>DH parameters for calculations of kinematics and dynamics</i>. Technical support article, universal-robots.com.</li></ol></section>
+  <p style="margin-top:50px;display:flex;justify-content:space-between;font:15px var(--sans)"><a href="antennaula.html">← Linear antenna array sidelobe suppression</a><a href="heatexchanger.html">Heat exchanger network design →</a></p></article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <div><b style="color:var(--ink)">Real-World Optimization Benchmark Atlas</b><br>v1.11.0 · 2026 · Center of Real Time Computer Systems<br>Content CC BY 4.0 · Code MIT</div>
+  <div>Every number on this site is computed by the open engine in <code>assets/js/engine</code><br>and regression-tested in continuous integration.</div>
+  <div><a href="../about.html#cite">How to cite</a> · <a href="../methodology.html">Protocol</a> · <a href="../references.html">Bibliography</a></div>
+</div></footer>
+<script type="module" src="../assets/js/ui/problem-page.js"></script>
+</body></html>

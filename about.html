@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · Benchmark Atlas</title>
+<meta name="description" content="About the Real-World Optimization Benchmark Atlas.">
+<meta property="og:title" content="About"><meta property="og:description" content="About the Real-World Optimization Benchmark Atlas."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0e13">
+<link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="./assets/css/atlas.css">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
+<script defer src="./assets/vendor/katex/katex.min.js"></script>
+<script defer src="./assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="./assets/js/site.js" data-base="./"></script>
+</head>
+<body >
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="topbar"><div class="in">
+  <a class="brand" href="./index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0a640"/><stop offset="1" stop-color="#56c8dc"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="none" stroke="url(#lg)" stroke-width="1.6"/><path d="M5 22 Q11 6 16 15 T27 10" fill="none" stroke="#e9eef3" stroke-width="1.6"/><circle cx="16.3" cy="15.4" r="2.6" fill="#f0a640"/><path d="M4 16h24M16 4v24" stroke="#56c8dc" stroke-opacity=".35" stroke-width=".8"/></svg><span>Benchmark Atlas<small>real-world optimisation</small></span></a>
+  <nav class="nav" id="nav"><a href="./index.html">Atlas</a><a href="./problems/index.html">Problems</a><a href="./methodology.html">Methodology</a><a href="./suites.html">Suites</a><a href="./glossary.html">Glossary</a><a href="./references.html">References</a><a href="./about.html" aria-current="page">About</a></nav>
+  <div class="search"><input id="q" type="search" placeholder="Search problems, terms…" aria-label="Search"><div class="results" id="qr"></div></div>
+  <button class="menu-btn" id="menu" aria-label="Menu">☰</button>
+</div></header>
+<main id="main">
+<div class="narrow article" style="padding-top:40px"><div class="kicker">About</div><h1>About the atlas</h1>
+<p class="lede">An open, static, interactive reference for the real-world problems used to evaluate optimisation algorithms.</p>
+<h2>Scope</h2><p>Version 1.11.0 contains 86 fully illustrated problem articles (version 1.1 added the heat exchanger network, tubular column, I-beam, Haverly pooling, car side impact and 25-bar truss; version 1.2 added the gas transmission compressor, reactor network, 17-bar truss and 72-bar truss; version 1.4 added the multiple-disc clutch brake, corrugated bulkhead, rolling-element bearing and 13-unit economic dispatch; version 1.5 added the Tersoff Si(B) and Si(C) silicon clusters and the reinforced concrete beam; version 1.6 added eight engineering problems ported from the BoCoDe collection: the mixed helical compression spring, the 10-variable stepped cantilever, BoCoDe's 9-constraint speed reducer, the Sellar MDO problem, satellite conceptual design, the borehole function, light-aircraft wing weight and categorical column buckling; version 1.7 added nine more: the Allison coupled system, two Euler–Bernoulli beams, the geometric-programming wing, BoCoDe's car side-impact variant, the PEARL ocean platform and BoCoDe's per-member 25- and 72-bar trusses; version 1.8 added six more: two microreactor control-drum problems, the DAX 100 cardinality-constrained portfolio, a thinned and phased antenna array, and BoCoDe's per-member 120-bar dome and 200-bar plane truss; version 1.9 added CEC 2020 problems RC22–RC27 and RC30 and the piston lever; version 1.10 added the CEC 2020 process problems RC01–RC03, RC06–RC14 and RC16 and the topology problem RC33; version 1.11 added nine water distribution design problems of Wang et al. with the atlas's own hydraulic solver) and a catalogue of 149 problems from the major real-world suites. Later releases will add articles for the catalogued problems, prioritising interplanetary trajectories, CEC 2011 dispatch instances, and the CEC 2020 mechanical problems.</p>
+<h2>How it is built</h2><ul><li><strong>Engine</strong> (<code>assets/js/engine</code>): pure ES modules for problem definitions, a truss FEM solver, UR5 kinematics, seeded DE and statistics. The same modules run in the browser and in Node.</li><li><strong>Visualisation</strong> (<code>assets/js/scenes</code>, <code>assets/js/ui</code>): Three.js with physically based materials, image-based lighting and soft shadows; canvas charts with no dependencies.</li><li><strong>Typesetting:</strong> KaTeX, bundled in <code>assets/vendor/katex</code>.</li><li><strong>Pages:</strong> generated by <code>node scripts/build.mjs</code> from <code>content/</code>; the generated HTML is committed, so GitHub Pages needs no build step.</li></ul>
+<h2 id="cite">How to cite</h2><div class="eq" style="font:14px/1.6 var(--mono)">Center of Real Time Computer Systems (2026). Real-World Optimization Benchmark Atlas, version 1.11.0. https://github.com/OWNER/optimization-benchmark-atlas</div><p>A machine-readable <code>CITATION.cff</code> is included in the repository.</p>
+<h2>Licence</h2><p>Text and figures: CC BY 4.0. Code: MIT. Bundled libraries keep their own licences (Three.js: MIT; KaTeX: MIT); the licence files are in <code>assets/vendor</code>.</p>
+<h2>Contributing</h2><p>To add a problem: implement it in <code>problems.js</code> with a verified best-known design; add a test that reproduces the published value; write a scene module; add the article text in <code>content/</code>; then run <code>node scripts/reference.mjs</code> and <code>node scripts/build.mjs</code>. Pull requests that change results must include the regenerated <code>data/results.json</code>.</p></div>
+</main>
+<footer class="site"><div class="wrap">
+  <div><b style="color:var(--ink)">Real-World Optimization Benchmark Atlas</b><br>v1.11.0 · 2026 · Center of Real Time Computer Systems<br>Content CC BY 4.0 · Code MIT</div>
+  <div>Every number on this site is computed by the open engine in <code>assets/js/engine</code><br>and regression-tested in continuous integration.</div>
+  <div><a href="./about.html#cite">How to cite</a> · <a href="./methodology.html">Protocol</a> · <a href="./references.html">Bibliography</a></div>
+</div></footer>
+
+</body></html>

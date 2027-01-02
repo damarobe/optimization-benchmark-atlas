@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sellar coupled MDO problem · Benchmark Atlas</title>
+<meta name="description" content="The standard test problem of multidisciplinary design optimisation: two coupled "disciplines" must agree with each other before the objective can even be evaluated.">
+<meta property="og:title" content="Sellar coupled MDO problem"><meta property="og:description" content="The standard test problem of multidisciplinary design optimisation: two coupled "disciplines" must agree with each other before the objective can even be evaluated."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0e13">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/atlas.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/site.js" data-base="../"></script>
+</head>
+<body data-problem="sellar">
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="topbar"><div class="in">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0a640"/><stop offset="1" stop-color="#56c8dc"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="none" stroke="url(#lg)" stroke-width="1.6"/><path d="M5 22 Q11 6 16 15 T27 10" fill="none" stroke="#e9eef3" stroke-width="1.6"/><circle cx="16.3" cy="15.4" r="2.6" fill="#f0a640"/><path d="M4 16h24M16 4v24" stroke="#56c8dc" stroke-opacity=".35" stroke-width=".8"/></svg><span>Benchmark Atlas<small>real-world optimisation</small></span></a>
+  <nav class="nav" id="nav"><a href="../index.html">Atlas</a><a href="../problems/index.html" aria-current="page">Problems</a><a href="../methodology.html">Methodology</a><a href="../suites.html">Suites</a><a href="../glossary.html">Glossary</a><a href="../references.html">References</a><a href="../about.html">About</a></nav>
+  <div class="search"><input id="q" type="search" placeholder="Search problems, terms…" aria-label="Search"><div class="results" id="qr"></div></div>
+  <button class="menu-btn" id="menu" aria-label="Menu">☰</button>
+</div></header>
+<main id="main">
+
+<div class="wrap" style="padding-top:34px">
+  <div class="kicker">Multidisciplinary · Problem 36 of 86</div>
+  <h1>Sellar coupled MDO problem</h1>
+  <p class="lede">The standard test problem of multidisciplinary design optimisation: two coupled "disciplines" must agree with each other before the objective can even be evaluated.</p>
+  <div class="chips"><span class="chip"><b>3</b> variables</span><span class="chip"><b>2</b> inequality constraints</span><span class="chip">continuous</span><span class="chip accent">f* = 3.183394</span><span class="chip">id <b>sellar</b></span></div>
+  <div class="lab" id="lab" aria-label="Interactive 3-D lab"></div>
+  <p class="gap" style="margin-top:10px">Drag to orbit · scroll to zoom · right-drag to pan. Sliders change the design; choose one of eight optimisers and press <b>Optimise</b>, or <b>Compare all</b> to race them on the same seed and budget.</p>
+</div>
+<div class="layout wrap">
+  <nav class="toc" aria-label="Contents"><a href="#overview">Engineering context</a><a href="#formulation">Mathematical formulation</a><a href="#constraints">Constraints at the optimum</a><a href="#landscape">Why it is hard</a><a href="#results">Reference results</a><a href="#solutions">Best known solutions</a><a href="#variants">Variants and pitfalls</a><a href="#implementation">Implementation</a><a href="#references">References</a></nav>
+  <article class="article"><section id="overview"><h2><span class="n">01</span>Engineering context</h2><p>In multidisciplinary design, analyses depend on one another. The aerodynamic loads of a wing depend on its deflected shape, and the deflection depends on the loads. Each design evaluation must therefore solve the disciplines to mutual consistency, a <em>multidisciplinary analysis</em>, before an objective can be computed. Sellar, Batill and Renaud <sup class="cite">[<a href="#ref-sellar1996">1</a>]</sup> reduced this structure to two algebraic disciplines with coupling variables \(y_1\) and \(y_2\). Their problem has since been used to test every MDO architecture: MDF, IDF, collaborative optimisation and the rest <sup class="cite">[<a href="#ref-martins2013">2</a>]</sup>.</p>
+<p>BoCoDe implements the multidisciplinary-feasible (MDF) form: each evaluation runs 200 fixed-point (Gauss–Seidel) iterations of the coupling, starting from \(y_1 = y_2 = 1\), and the optimiser sees only the converged quantities. The 3-D view shows the objective, after the coupled solve, as a surface over the two shared variables.</p><p class="note cyan">Ported from <code>bocode/opt_problems/engineering/Sellar.py</code> in BoCoDe <sup class="cite">[<a href="#ref-yu2026bocode">3</a>]</sup>. BoCoDe maximises \(-f\); the atlas minimises \(f\). At 20 random points the atlas implementation agrees with the BoCoDe code to within 2 × 10⁻¹⁵ relative error in \(f\) and in every \(g_i\).</p></section>
+<section id="formulation"><h2><span class="n">02</span>Mathematical formulation</h2><div class="eq">$$\text{discipline 1: } y_1 = z_1^2 + z_2 + x - 0.2\, y_2,\qquad \text{discipline 2: } y_2 = \sqrt{y_1} + z_1 + z_2$$
+$$\min f = x^2 + z_2 + y_1 + e^{-y_2}\quad \text{s.t.}\quad g_1 = 3.16 - y_1 \le 0,\quad g_2 = y_2 - 24 \le 0$$
+$$-10 \le z_1 \le 10,\quad 0 \le z_2 \le 10,\quad 0 \le x \le 10$$</div><h3>Design variables</h3><div class="tablewrap"><table class="data"><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th class="num">Bounds</th><th>Type</th><th class="num">Best known</th></tr></thead><tbody><tr><td>\(z_1\)</td><td>shared design variable</td><td>–</td><td class="num">[-10, 10]</td><td>continuous</td><td class="num">1.977639</td></tr><tr><td>\(z_2\)</td><td>shared design variable</td><td>–</td><td class="num">[0, 10]</td><td>continuous</td><td class="num">0</td></tr><tr><td>\(x\)</td><td>local design variable</td><td>–</td><td class="num">[0, 10]</td><td>continuous</td><td class="num">0</td></tr></tbody></table></div></section>
+<section id="constraints"><h2><span class="n">03</span>Constraints at the optimum</h2><p>At the optimum, \(z_2 = x = 0\) and \(g_1\) is active (\(y_1 = 3.16\)). With these values the coupling reduces to a quadratic in \(z_1\): \(z_1^2 - 0.2 z_1 - (3.16 + 0.2\sqrt{3.16}) = 0\). The atlas solves it exactly, giving \(z_1 = 1.9776389\), \(y_2 = 3.7552777\) and <strong>f* = 3.1833940</strong>, the value usually quoted in the MDO literature. \(g_2\) is far from active.</p></section>
+<section id="landscape"><h2><span class="n">04</span>Why it is hard</h2><p>The problem is small and smooth, and the difficulty is in its structure rather than its landscape. The objective is not available in closed form; it requires an inner iterative solve. That multiplies the cost of every evaluation, and an inaccurately converged inner loop adds noise. The fixed-point map contracts with factor about \(0.1/\sqrt{y_1}\), which is at most 0.06 where \(g_1\) holds, so BoCoDe's 200 iterations converge to machine precision in the feasible region. The reference DE runs reach 3.18339 (median 3.18339).</p><figure><div class="frame heatwrap"><div class="heatbox"><canvas id="heat" aria-label="Objective landscape slice"></canvas></div><div class="ctl"><label>Horizontal axis<select id="heat-i"></select></label><label>Vertical axis<select id="heat-j"></select></label><button class="btn" id="heat-redraw">Redraw at current design</button><p class="gap" style="margin-top:14px">Colour: objective (log-scaled, blue = low). Darkened, striped cells are infeasible. White ring: current design; amber triangle: best known. Click to move the design.</p></div></div><figcaption><b>Figure 36.2.</b> Two-dimensional slice of the objective through the current design. All other variables are held at their values in the lab panel.</figcaption></figure></section>
+<section id="results"><h2><span class="n">05</span>Reference results</h2><p>Every problem in the atlas is solved by the same reference algorithm, DE/rand/1/bin with Deb's feasibility rules, using 25 independent seeds (1..25) and a budget of 20,000 evaluations. The protocol is described in <a href="../methodology.html">Methodology</a>. These runs are not tuned and are not meant as a competitive result: they are a fixed, reproducible baseline that continuous integration re-checks whenever the engine changes.</p>
+      <figure><div class="frame plots"><canvas id="res-conv"></canvas><canvas id="res-box"></canvas></div><figcaption><b>Figure 36.3.</b> Left: median error to the best known value against evaluations, with the inter-quartile band. Right: distribution of final feasible values; the dashed line marks the best known value.</figcaption></figure>
+      <div id="res-table"></div><p class="note cyan" id="res-note">Best known value \(f^\star = 3.183393952\). Source: Sellar, Batill & Renaud (1996): f* ≈ 3.18339 at (1.978, 0, 0); refined by the atlas.</p></section>
+<section id="solutions"><h2><span class="n">06</span>Best known solutions</h2><div class="tablewrap"><table class="data"><thead><tr><th>Source</th><th class="num">f</th><th class="num">x</th></tr></thead><tbody>
+      <tr><td>Sellar, Batill & Renaud (1996): f* ≈ 3.18339 at (1.978, 0, 0); refined by the atlas</td><td class="num">3.183393952</td><td class="num" style="white-space:normal">(1.977639, 0, 0)</td></tr>
+      
+      <tr><td>Atlas reference DE, best of 25 (seed 2)</td><td class="num">3.183393952</td><td class="num" style="white-space:normal">(1.97764, 2.07413e-16, 9.27904e-15)</td></tr></tbody></table></div>
+      <p>All values in this table were <strong>re-evaluated with the atlas engine</strong>, not copied. Where a published design vector, when re-evaluated, gives a value different from the one printed in its source, the computed value is shown.</p></section>
+<section id="variants"><h2><span class="n">07</span>Variants and pitfalls</h2><p>Some implementations evaluate the coupling with a Newton solver, or iterate only to a loose tolerance. Both affect results at the 10⁻⁶ level that benchmark tables often report. In IDF-type formulations, \(y_1\) and \(y_2\) become extra design variables with two equality (consistency) constraints. That problem has the same optimum but a different dimension, so results from it are not comparable with the MDF form used here. The clipping \(\sqrt{\max(0, y_1)}\) in BoCoDe only matters far outside the feasible region.</p></section>
+<section id="implementation"><h2><span class="n">08</span>Implementation</h2><p>The reference implementation is a pure function in <a href="https://github.com/OWNER/optimization-benchmark-atlas/blob/main/assets/js/engine/problems.js"><code>assets/js/engine/problems.js</code></a>. It returns the objective, the inequality vector \(\mathbf g\) (feasible when \(\mathbf g \le 0\)) and the auxiliary physical quantities used by the visualisation:</p>
+<pre class="eq" style="font:13.5px/1.55 var(--mono)">import { PROBLEMS, evaluate } from './assets/js/engine/problems.js';
+const p = PROBLEMS['sellar'];
+const r = evaluate(p, [1.97764, 0, 0]);
+// r.f, r.g, r.cv (total violation), r.aux</pre></section>
+<section id="references"><h2><span class="n">09</span>References</h2><ol class="refs"><li id="ref-sellar1996">Sellar, R. S., Batill, S. M., & Renaud, J. E. (1996). Response surface based, concurrent subspace optimization for multidisciplinary system design. AIAA paper 96-0714, 34th Aerospace Sciences Meeting, Reno. <span class="doi">doi:10.2514/6.1996-714</span></li><li id="ref-martins2013">Martins, J. R. R. A., & Lambe, A. B. (2013). Multidisciplinary design optimization: a survey of architectures. <i>AIAA Journal</i>, 51(9), 2049–2075. <span class="doi">doi:10.2514/1.J051895</span></li><li id="ref-yu2026bocode">Yu, R. T.-Y., Hatterer, C., Narayanan, A., Picard, C., & Ahmed, F. (2026). BOCoDe: engineering-centered benchmarking for Bayesian optimization. arXiv:2608.15073. Code: <a href="https://github.com/rosenyu304/BOCoDe">github.com/rosenyu304/BOCoDe</a> (MIT licence).</li></ol></section>
+  <p style="margin-top:50px;display:flex;justify-content:space-between;font:15px var(--sans)"><a href="speedreducer9.html">← Speed reducer (9-constraint form)</a><a href="satellitedesign.html">Satellite conceptual design →</a></p></article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <div><b style="color:var(--ink)">Real-World Optimization Benchmark Atlas</b><br>v1.11.0 · 2026 · Center of Real Time Computer Systems<br>Content CC BY 4.0 · Code MIT</div>
+  <div>Every number on this site is computed by the open engine in <code>assets/js/engine</code><br>and regression-tested in continuous integration.</div>
+  <div><a href="../about.html#cite">How to cite</a> · <a href="../methodology.html">Protocol</a> · <a href="../references.html">Bibliography</a></div>
+</div></footer>
+<script type="module" src="../assets/js/ui/problem-page.js"></script>
+</body></html>

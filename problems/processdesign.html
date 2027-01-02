@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Process design (CEC 2020 RC13) · Benchmark Atlas</title>
+<meta name="description" content="A mixed-integer variant of Himmelblau's process-design problem in which the objective's sign is reversed and two variables are integers.">
+<meta property="og:title" content="Process design (CEC 2020 RC13)"><meta property="og:description" content="A mixed-integer variant of Himmelblau's process-design problem in which the objective's sign is reversed and two variables are integers."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0e13">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/atlas.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/site.js" data-base="../"></script>
+</head>
+<body data-problem="processdesign">
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="topbar"><div class="in">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0a640"/><stop offset="1" stop-color="#56c8dc"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="none" stroke="url(#lg)" stroke-width="1.6"/><path d="M5 22 Q11 6 16 15 T27 10" fill="none" stroke="#e9eef3" stroke-width="1.6"/><circle cx="16.3" cy="15.4" r="2.6" fill="#f0a640"/><path d="M4 16h24M16 4v24" stroke="#56c8dc" stroke-opacity=".35" stroke-width=".8"/></svg><span>Benchmark Atlas<small>real-world optimisation</small></span></a>
+  <nav class="nav" id="nav"><a href="../index.html">Atlas</a><a href="../problems/index.html" aria-current="page">Problems</a><a href="../methodology.html">Methodology</a><a href="../suites.html">Suites</a><a href="../glossary.html">Glossary</a><a href="../references.html">References</a><a href="../about.html">About</a></nav>
+  <div class="search"><input id="q" type="search" placeholder="Search problems, terms…" aria-label="Search"><div class="results" id="qr"></div></div>
+  <button class="menu-btn" id="menu" aria-label="Menu">☰</button>
+</div></header>
+<main id="main">
+
+<div class="wrap" style="padding-top:34px">
+  <div class="kicker">Process · Problem 74 of 86</div>
+  <h1>Process design (CEC 2020 RC13)</h1>
+  <p class="lede">A mixed-integer variant of Himmelblau's process-design problem in which the objective's sign is reversed and two variables are integers.</p>
+  <div class="chips"><span class="chip"><b>5</b> variables</span><span class="chip"><b>3</b> inequality constraints</span><span class="chip">mixed discrete–continuous</span><span class="chip accent">f* = 26887.422</span><span class="chip">id <b>processdesign</b></span></div>
+  <div class="lab" id="lab" aria-label="Interactive 3-D lab"></div>
+  <p class="gap" style="margin-top:10px">Drag to orbit · scroll to zoom · right-drag to pan. Sliders change the design; choose one of eight optimisers and press <b>Optimise</b>, or <b>Compare all</b> to race them on the same seed and budget.</p>
+</div>
+<div class="layout wrap">
+  <nav class="toc" aria-label="Contents"><a href="#overview">Engineering context</a><a href="#formulation">Mathematical formulation</a><a href="#constraints">Constraints at the optimum</a><a href="#landscape">Why it is hard</a><a href="#results">Reference results</a><a href="#solutions">Best known solutions</a><a href="#variants">Variants and pitfalls</a><a href="#implementation">Implementation</a><a href="#references">References</a></nav>
+  <article class="article"><section id="overview"><h2><span class="n">01</span>Engineering context</h2><p>RC13 of CEC 2020 is labelled "process design". Its coefficients are those of <a href="himmelblau.html">Himmelblau's nonlinear problem</a> <sup class="cite">[<a href="#ref-himmelblau1972">1</a>]</sup>, but the variables are reordered, two of them (\(y_1 \in \{78, \dots, 102\}\), \(y_2 \in \{33, \dots, 45\}\)) are integers, and only the upper limits of the three bands are kept. The objective in the official code is the negative of Himmelblau's cost, so it rewards what Himmelblau's problem penalises. The 3-D view shows the objective over \((x_1, x_3)\) at the current integers.</p><p class="note cyan">Ported line by line from problem RC13 of the official CEC 2020 real-world constrained suite (<code>cec20_func.m</code>, bounds from <code>Cal_par.m</code>, <sup class="cite">[<a href="#ref-kumar2020">2</a>]</sup>). At 20 random points the atlas implementation agrees with the independent enoppy implementation <sup class="cite">[<a href="#ref-enoppy">3</a>]</sup> to machine precision in \(f\) and every constraint.</p></section>
+<section id="formulation"><h2><span class="n">02</span>Mathematical formulation</h2><div class="eq">$$\min f = -5.357854\,x_1^2 - 0.835689\,y_1x_3 - 37.29329\,y_1 + 40\,792.141$$
+$$\begin{aligned}
+85.334407 + 0.0056858\,y_2x_3 + 0.0006262\,y_1x_2 - 0.0022053\,y_1^2x_3 &\le 92\\
+80.51249 + 0.0071317\,y_2x_3 + 0.0029955\,y_1x_2 + 0.0021813\,x_1^2 &\le 110\\
+9.300961 + 0.0047026\,y_1x_2 + 0.0012547\,y_1x_1 + 0.0019085\,x_1x_2 &\le 25
+\end{aligned}$$
+$$x_1, x_2, x_3 \in [27, 45],\quad y_1 \in \{78, \dots, 102\},\quad y_2 \in \{33, \dots, 45\}$$</div><p class="gap">The official code has \(y_1^2x_3\) in the first constraint, where Himmelblau's problem has a product of two different variables. The atlas follows the code, for which CEC 2020 reports its best-known value.</p><h3>Design variables</h3><div class="tablewrap"><table class="data"><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th class="num">Bounds</th><th>Type</th><th class="num">Best known</th></tr></thead><tbody><tr><td>\(x_1\)</td><td>continuous variable 1</td><td>–</td><td class="num">[27, 45]</td><td>continuous</td><td class="num">38.79193</td></tr><tr><td>\(x_2\)</td><td>continuous variable 2</td><td>–</td><td class="num">[27, 45]</td><td>continuous</td><td class="num">27</td></tr><tr><td>\(x_3\)</td><td>continuous variable 3</td><td>–</td><td class="num">[27, 45]</td><td>continuous</td><td class="num">45</td></tr><tr><td>\(y_1\)</td><td>integer variable 1</td><td>–</td><td class="num">[78, 102]</td><td>integer</td><td class="num">78</td></tr><tr><td>\(y_2\)</td><td>integer variable 2</td><td>–</td><td class="num">[33, 45]</td><td>integer</td><td class="num">39</td></tr></tbody></table></div></section>
+<section id="constraints"><h2><span class="n">03</span>Constraints at the optimum</h2><p>Enumerating the 325 integer pairs with a local solver for the three continuous variables gives <strong>f = 26 887.4222</strong> at \(y_1 = 78\) (its lower bound), \(x_2 = 27\) (lower bound), \(x_3 = 45\) (upper bound) and \(x_1 = 38.7919\). The third constraint is active. \(y_2\) has no effect on the objective and does not bind, so several values of \(y_2\) give the same design (the atlas's reference design has \(y_2 = 39\)). CEC 2020 lists 2.6887×10⁴, the same value rounded.</p></section>
+<section id="landscape"><h2><span class="n">04</span>Why it is hard</h2><p>The problem is easy for DE. The objective is dominated by the term in \(y_1\), which pushes \(y_1\) to its lower bound, and the single active constraint fixes \(x_1\). The reference DE runs reach 26887.4 (median 26887.4).</p><figure><div class="frame heatwrap"><div class="heatbox"><canvas id="heat" aria-label="Objective landscape slice"></canvas></div><div class="ctl"><label>Horizontal axis<select id="heat-i"></select></label><label>Vertical axis<select id="heat-j"></select></label><button class="btn" id="heat-redraw">Redraw at current design</button><p class="gap" style="margin-top:14px">Colour: objective (log-scaled, blue = low). Darkened, striped cells are infeasible. White ring: current design; amber triangle: best known. Click to move the design.</p></div></div><figcaption><b>Figure 74.2.</b> Two-dimensional slice of the objective through the current design. All other variables are held at their values in the lab panel.</figcaption></figure></section>
+<section id="results"><h2><span class="n">05</span>Reference results</h2><p>Every problem in the atlas is solved by the same reference algorithm, DE/rand/1/bin with Deb's feasibility rules, using 25 independent seeds (1..25) and a budget of 20,000 evaluations. The protocol is described in <a href="../methodology.html">Methodology</a>. These runs are not tuned and are not meant as a competitive result: they are a fixed, reproducible baseline that continuous integration re-checks whenever the engine changes.</p>
+      <figure><div class="frame plots"><canvas id="res-conv"></canvas><canvas id="res-box"></canvas></div><figcaption><b>Figure 74.3.</b> Left: median error to the best known value against evaluations, with the inter-quartile band. Right: distribution of final feasible values; the dashed line marks the best known value.</figcaption></figure>
+      <div id="res-table"></div><p class="note cyan" id="res-note">Best known value \(f^\star = 26887.42221\). Source: atlas: enumeration of (y₁, y₂) with SLSQP; CEC 2020 lists 26 887.0 (rounded).</p></section>
+<section id="solutions"><h2><span class="n">06</span>Best known solutions</h2><div class="tablewrap"><table class="data"><thead><tr><th>Source</th><th class="num">f</th><th class="num">x</th></tr></thead><tbody>
+      <tr><td>atlas: enumeration of (y₁, y₂) with SLSQP; CEC 2020 lists 26 887.0 (rounded)</td><td class="num">26887.42221</td><td class="num" style="white-space:normal">(38.79193, 27, 45, 78, 39)</td></tr>
+      
+      <tr><td>Atlas reference DE, best of 25 (seed 1)</td><td class="num">26887.42221</td><td class="num" style="white-space:normal">(38.7919, 27, 45, 78, 34)</td></tr></tbody></table></div>
+      <p>All values in this table were <strong>re-evaluated with the atlas engine</strong>, not copied. Where a published design vector, when re-evaluated, gives a value different from the one printed in its source, the computed value is shown.</p></section>
+<section id="variants"><h2><span class="n">07</span>Variants and pitfalls</h2><p>Because the sign of the objective and some terms differ from Himmelblau's problem, RC13 results cannot be compared with g04 results.</p></section>
+<section id="implementation"><h2><span class="n">08</span>Implementation</h2><p>The reference implementation is a pure function in <a href="https://github.com/OWNER/optimization-benchmark-atlas/blob/main/assets/js/engine/problems.js"><code>assets/js/engine/problems.js</code></a>. It returns the objective, the inequality vector \(\mathbf g\) (feasible when \(\mathbf g \le 0\)) and the auxiliary physical quantities used by the visualisation:</p>
+<pre class="eq" style="font:13.5px/1.55 var(--mono)">import { PROBLEMS, evaluate } from './assets/js/engine/problems.js';
+const p = PROBLEMS['processdesign'];
+const r = evaluate(p, [38.7919, 27, 45, 78, 39]);
+// r.f, r.g, r.cv (total violation), r.aux</pre></section>
+<section id="references"><h2><span class="n">09</span>References</h2><ol class="refs"><li id="ref-himmelblau1972">Himmelblau, D. M. (1972). <i>Applied Nonlinear Programming</i>. McGraw-Hill, New York.</li><li id="ref-kumar2020">Kumar, A., Wu, G., Ali, M. Z., Mallipeddi, R., Suganthan, P. N., & Das, S. (2020). A test-suite of non-convex constrained optimization problems from the real-world and some baseline results. <i>Swarm and Evolutionary Computation</i>, 56, 100693. <span class="doi">doi:10.1016/j.swevo.2020.100693</span></li><li id="ref-enoppy">Thieu, N. V. <i>ENOPPY: ENgineering Optimization Problems in PYthon</i>. Open-source library, github.com/thieu1995/enoppy.</li></ol></section>
+  <p style="margin-top:50px;display:flex;justify-content:space-between;font:15px var(--sans)"><a href="processsynth7.html">← Process synthesis, 7 variables (CEC 2020 RC12)</a><a href="batchplant.html">Multi-product batch plant (CEC 2020 RC14) →</a></p></article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <div><b style="color:var(--ink)">Real-World Optimization Benchmark Atlas</b><br>v1.11.0 · 2026 · Center of Real Time Computer Systems<br>Content CC BY 4.0 · Code MIT</div>
+  <div>Every number on this site is computed by the open engine in <code>assets/js/engine</code><br>and regression-tested in continuous integration.</div>
+  <div><a href="../about.html#cite">How to cite</a> · <a href="../methodology.html">Protocol</a> · <a href="../references.html">Bibliography</a></div>
+</div></footer>
+<script type="module" src="../assets/js/ui/problem-page.js"></script>
+</body></html>

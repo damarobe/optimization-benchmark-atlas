@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Economic load dispatch (3 units, valve-point) · Benchmark Atlas</title>
+<meta name="description" content="Dispatch three thermal units to meet an 850 MW demand at minimum fuel cost when valve-point loading makes each cost curve rippled and non-convex.">
+<meta property="og:title" content="Economic load dispatch (3 units, valve-point)"><meta property="og:description" content="Dispatch three thermal units to meet an 850 MW demand at minimum fuel cost when valve-point loading makes each cost curve rippled and non-convex."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0e13">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/atlas.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/site.js" data-base="../"></script>
+</head>
+<body data-problem="eld3">
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="topbar"><div class="in">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0a640"/><stop offset="1" stop-color="#56c8dc"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="none" stroke="url(#lg)" stroke-width="1.6"/><path d="M5 22 Q11 6 16 15 T27 10" fill="none" stroke="#e9eef3" stroke-width="1.6"/><circle cx="16.3" cy="15.4" r="2.6" fill="#f0a640"/><path d="M4 16h24M16 4v24" stroke="#56c8dc" stroke-opacity=".35" stroke-width=".8"/></svg><span>Benchmark Atlas<small>real-world optimisation</small></span></a>
+  <nav class="nav" id="nav"><a href="../index.html">Atlas</a><a href="../problems/index.html" aria-current="page">Problems</a><a href="../methodology.html">Methodology</a><a href="../suites.html">Suites</a><a href="../glossary.html">Glossary</a><a href="../references.html">References</a><a href="../about.html">About</a></nav>
+  <div class="search"><input id="q" type="search" placeholder="Search problems, terms…" aria-label="Search"><div class="results" id="qr"></div></div>
+  <button class="menu-btn" id="menu" aria-label="Menu">☰</button>
+</div></header>
+<main id="main">
+
+<div class="wrap" style="padding-top:34px">
+  <div class="kicker">Power systems · Problem 10 of 86</div>
+  <h1>Economic load dispatch (3 units, valve-point)</h1>
+  <p class="lede">Dispatch three thermal units to meet an 850 MW demand at minimum fuel cost when valve-point loading makes each cost curve rippled and non-convex.</p>
+  <div class="chips"><span class="chip"><b>2</b> variables</span><span class="chip"><b>2</b> inequality constraints</span><span class="chip">continuous</span><span class="chip accent">f* = 8234.07</span><span class="chip">id <b>eld3</b></span></div>
+  <div class="lab" id="lab" aria-label="Interactive 3-D lab"></div>
+  <p class="gap" style="margin-top:10px">Drag to orbit · scroll to zoom · right-drag to pan. Sliders change the design; choose one of eight optimisers and press <b>Optimise</b>, or <b>Compare all</b> to race them on the same seed and budget.</p>
+</div>
+<div class="layout wrap">
+  <nav class="toc" aria-label="Contents"><a href="#overview">Engineering context</a><a href="#formulation">Mathematical formulation</a><a href="#constraints">Constraints at the optimum</a><a href="#landscape">Why it is hard</a><a href="#results">Reference results</a><a href="#solutions">Best known solutions</a><a href="#variants">Variants and pitfalls</a><a href="#implementation">Implementation</a><a href="#references">References</a></nav>
+  <article class="article"><section id="overview"><h2><span class="n">01</span>Engineering context</h2><p>Economic load dispatch (ELD) is solved continuously by every power-system operator: the committed generating units must be assigned outputs \(P_i\) that meet the demand \(D\) at minimum cost <sup class="cite">[<a href="#ref-wood2014">1</a>]</sup>. Each unit's fuel cost is traditionally modelled as a convex quadratic. Large steam turbines, however, admit steam through a sequence of valves, and every time a valve begins to open, throttling losses create a ripple in the heat-rate curve. Walters and Sheble <sup class="cite">[<a href="#ref-walters1993">2</a>]</sup> modelled this <em>valve-point effect</em> by adding a rectified sinusoid, \(|e_i \sin(f_i(P_i^{\min} - P_i))|\), to each quadratic. The result is a non-convex, non-differentiable cost with many local minima. Their three-unit, 850 MW case is the standard small instance.</p>
+<p>The power balance \(P_1 + P_2 + P_3 = D\) is an equality constraint. The atlas follows standard ELD practice and eliminates it with a <strong>slack unit</strong>: \(P_1\) and \(P_2\) are the decision variables, \(P_3 = D - P_1 - P_2\), and the limits on unit 3 become two inequality constraints. This reduces the problem to two variables, so its entire landscape can be seen at once in the 3-D view. Valve-point ripples run diagonally across the cost surface, and the dark-red tint marks combinations that would push the slack unit outside its limits.</p></section>
+<section id="formulation"><h2><span class="n">02</span>Mathematical formulation</h2><div class="eq">$$\min_{P_1, P_2} F = \sum_{i=1}^{3}\Big[a_i + b_i P_i + c_i P_i^2 + \big|e_i \sin\!\big(f_i (P_i^{\min} - P_i)\big)\big|\Big],\qquad P_3 = 850 - P_1 - P_2$$
+$$100 \le P_1 \le 600,\qquad 100 \le P_2 \le 400,\qquad 50 \le P_3 \le 200$$</div><div class="tablewrap"><table class="data"><thead><tr><th>Unit</th><th class="num">a</th><th class="num">b</th><th class="num">c</th><th class="num">e</th><th class="num">f</th><th class="num">P<sub>min</sub></th><th class="num">P<sub>max</sub></th></tr></thead><tbody>
+<tr><td>1</td><td class="num">561</td><td class="num">7.92</td><td class="num">0.001562</td><td class="num">300</td><td class="num">0.0315</td><td class="num">100</td><td class="num">600</td></tr>
+<tr><td>2</td><td class="num">310</td><td class="num">7.85</td><td class="num">0.00194</td><td class="num">200</td><td class="num">0.042</td><td class="num">100</td><td class="num">400</td></tr>
+<tr><td>3</td><td class="num">78</td><td class="num">7.97</td><td class="num">0.00482</td><td class="num">150</td><td class="num">0.063</td><td class="num">50</td><td class="num">200</td></tr></tbody></table></div>
+<p class="gap">Cost in $/h with P in MW. Data from Walters & Sheble (1993). P<sub>min</sub> of unit 1 is 100 MW in the valve-point term; check the source when reproducing other variants.</p><h3>Design variables</h3><div class="tablewrap"><table class="data"><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th class="num">Bounds</th><th>Type</th><th class="num">Best known</th></tr></thead><tbody><tr><td>\(P_1\)</td><td>output, unit 1</td><td>MW</td><td class="num">[100, 600]</td><td>continuous</td><td class="num">300.2669</td></tr><tr><td>\(P_2\)</td><td>output, unit 2</td><td>MW</td><td class="num">[100, 400]</td><td>continuous</td><td class="num">400</td></tr></tbody></table></div></section>
+<section id="constraints"><h2><span class="n">03</span>Constraints at the optimum</h2><p>At the best known dispatch, \(P = (300.27, 400.00, 149.73)\) MW for a cost of $8234.07/h, unit 2 runs at full output and the other two sit near the bottoms of valve-point "valleys". Neither slack-unit limit is active. The optimum is therefore defined by the ripple structure rather than by the constraints.</p></section>
+<section id="landscape"><h2><span class="n">04</span>Why it is hard</h2><p>Because of the rectified sines, the gradient is undefined along every valve point, and the many valleys trap local search. In the atlas reference runs, all 25 DE runs are feasible but the median cost is about $7/h above the optimum: many runs converge to a neighbouring valley.</p><figure><div class="frame heatwrap"><div class="heatbox"><canvas id="heat" aria-label="Objective landscape slice"></canvas></div><div class="ctl"><label>Horizontal axis<select id="heat-i"></select></label><label>Vertical axis<select id="heat-j"></select></label><button class="btn" id="heat-redraw">Redraw at current design</button><p class="gap" style="margin-top:14px">Colour: objective (log-scaled, blue = low). Darkened, striped cells are infeasible. White ring: current design; amber triangle: best known. Click to move the design.</p></div></div><figcaption><b>Figure 10.2.</b> Two-dimensional slice of the objective through the current design. All other variables are held at their values in the lab panel.</figcaption></figure></section>
+<section id="results"><h2><span class="n">05</span>Reference results</h2><p>Every problem in the atlas is solved by the same reference algorithm, DE/rand/1/bin with Deb's feasibility rules, using 25 independent seeds (1..25) and a budget of 5,000 evaluations. The protocol is described in <a href="../methodology.html">Methodology</a>. These runs are not tuned and are not meant as a competitive result: they are a fixed, reproducible baseline that continuous integration re-checks whenever the engine changes.</p>
+      <figure><div class="frame plots"><canvas id="res-conv"></canvas><canvas id="res-box"></canvas></div><figcaption><b>Figure 10.3.</b> Left: median error to the best known value against evaluations, with the inter-quartile band. Right: distribution of final feasible values; the dashed line marks the best known value.</figcaption></figure>
+      <div id="res-table"></div><p class="note cyan" id="res-note">Best known value \(f^\star = 8234.07\). Source: Walters & Sheble (1993); best value widely reported in later work.</p></section>
+<section id="solutions"><h2><span class="n">06</span>Best known solutions</h2><div class="tablewrap"><table class="data"><thead><tr><th>Source</th><th class="num">f</th><th class="num">x</th></tr></thead><tbody>
+      <tr><td>Walters & Sheble (1993); best value widely reported in later work</td><td class="num">8234.07</td><td class="num" style="white-space:normal">(300.2669, 400)</td></tr>
+      
+      <tr><td>Atlas reference DE, best of 25 (seed 1)</td><td class="num">8234.07173</td><td class="num" style="white-space:normal">(300.267, 400)</td></tr></tbody></table></div>
+      <p>All values in this table were <strong>re-evaluated with the atlas engine</strong>, not copied. Where a published design vector, when re-evaluated, gives a value different from the one printed in its source, the computed value is shown.</p></section>
+<section id="variants"><h2><span class="n">07</span>Variants and pitfalls</h2><p>CEC 2011 contains much larger ELD instances (6 to 140 units, some with transmission losses, ramp limits and prohibited operating zones) and dynamic and hydrothermal versions over 24 hours <sup class="cite">[<a href="#ref-das2010">3</a>]</sup>. These are listed in the catalogue as <code>eld1</code>–<code>eld5</code>, <code>ded1</code>, <code>ded2</code> and <code>hydrothermal</code>.</p></section>
+<section id="implementation"><h2><span class="n">08</span>Implementation</h2><p>The reference implementation is a pure function in <a href="https://github.com/OWNER/optimization-benchmark-atlas/blob/main/assets/js/engine/problems.js"><code>assets/js/engine/problems.js</code></a>. It returns the objective, the inequality vector \(\mathbf g\) (feasible when \(\mathbf g \le 0\)) and the auxiliary physical quantities used by the visualisation:</p>
+<pre class="eq" style="font:13.5px/1.55 var(--mono)">import { PROBLEMS, evaluate } from './assets/js/engine/problems.js';
+const p = PROBLEMS['eld3'];
+const r = evaluate(p, [300.267, 400]);
+// r.f, r.g, r.cv (total violation), r.aux</pre></section>
+<section id="references"><h2><span class="n">09</span>References</h2><ol class="refs"><li id="ref-wood2014">Wood, A. J., Wollenberg, B. F., & Sheblé, G. B. (2014). <i>Power Generation, Operation, and Control</i> (3rd ed.). Wiley.</li><li id="ref-walters1993">Walters, D. C., & Sheble, G. B. (1993). Genetic algorithm solution of economic dispatch with valve point loading. <i>IEEE Transactions on Power Systems</i>, 8(3), 1325–1332. <span class="doi">doi:10.1109/59.260861</span></li><li id="ref-das2010">Das, S., & Suganthan, P. N. (2010). <i>Problem definitions and evaluation criteria for CEC 2011 competition on testing evolutionary algorithms on real world optimization problems</i>. Technical report, Jadavpur University and Nanyang Technological University.</li></ol></section>
+  <p style="margin-top:50px;display:flex;justify-content:space-between;font:15px var(--sans)"><a href="himmelblau.html">← Himmelblau's nonlinear problem</a><a href="lennardjones.html">Lennard-Jones atomic cluster (13 atoms) →</a></p></article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <div><b style="color:var(--ink)">Real-World Optimization Benchmark Atlas</b><br>v1.11.0 · 2026 · Center of Real Time Computer Systems<br>Content CC BY 4.0 · Code MIT</div>
+  <div>Every number on this site is computed by the open engine in <code>assets/js/engine</code><br>and regression-tested in continuous integration.</div>
+  <div><a href="../about.html#cite">How to cite</a> · <a href="../methodology.html">Protocol</a> · <a href="../references.html">Bibliography</a></div>
+</div></footer>
+<script type="module" src="../assets/js/ui/problem-page.js"></script>
+</body></html>

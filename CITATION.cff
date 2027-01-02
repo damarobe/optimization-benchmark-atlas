@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this atlas, please cite it as below."
+title: "Real-World Optimization Benchmark Atlas"
+version: 1.0.0
+date-released: 2026-12-30
+authors:
+  - name: "Center of Real Time Computer Systems"
+license: MIT
+repository-code: "https://github.com/OWNER/optimization-benchmark-atlas"
+keywords: [benchmark, constrained optimization, engineering design, metaheuristics, differential evolution]

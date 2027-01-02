@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welded beam design · Benchmark Atlas</title>
+<meta name="description" content="Minimise the fabrication cost of a lap-welded cantilever bar without exceeding shear, bending, deflection or buckling limits.">
+<meta property="og:title" content="Welded beam design"><meta property="og:description" content="Minimise the fabrication cost of a lap-welded cantilever bar without exceeding shear, bending, deflection or buckling limits."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0e13">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/atlas.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/site.js" data-base="../"></script>
+</head>
+<body data-problem="weldedbeam">
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="topbar"><div class="in">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0a640"/><stop offset="1" stop-color="#56c8dc"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="none" stroke="url(#lg)" stroke-width="1.6"/><path d="M5 22 Q11 6 16 15 T27 10" fill="none" stroke="#e9eef3" stroke-width="1.6"/><circle cx="16.3" cy="15.4" r="2.6" fill="#f0a640"/><path d="M4 16h24M16 4v24" stroke="#56c8dc" stroke-opacity=".35" stroke-width=".8"/></svg><span>Benchmark Atlas<small>real-world optimisation</small></span></a>
+  <nav class="nav" id="nav"><a href="../index.html">Atlas</a><a href="../problems/index.html" aria-current="page">Problems</a><a href="../methodology.html">Methodology</a><a href="../suites.html">Suites</a><a href="../glossary.html">Glossary</a><a href="../references.html">References</a><a href="../about.html">About</a></nav>
+  <div class="search"><input id="q" type="search" placeholder="Search problems, terms…" aria-label="Search"><div class="results" id="qr"></div></div>
+  <button class="menu-btn" id="menu" aria-label="Menu">☰</button>
+</div></header>
+<main id="main">
+
+<div class="wrap" style="padding-top:34px">
+  <div class="kicker">Structural · Problem 01 of 86</div>
+  <h1>Welded beam design</h1>
+  <p class="lede">Minimise the fabrication cost of a lap-welded cantilever bar without exceeding shear, bending, deflection or buckling limits.</p>
+  <div class="chips"><span class="chip"><b>4</b> variables</span><span class="chip"><b>7</b> inequality constraints</span><span class="chip">continuous</span><span class="chip accent">f* = 1.7248523</span><span class="chip">id <b>weldedbeam</b></span></div>
+  <div class="lab" id="lab" aria-label="Interactive 3-D lab"></div>
+  <p class="gap" style="margin-top:10px">Drag to orbit · scroll to zoom · right-drag to pan. Sliders change the design; choose one of eight optimisers and press <b>Optimise</b>, or <b>Compare all</b> to race them on the same seed and budget.</p>
+</div>
+<div class="layout wrap">
+  <nav class="toc" aria-label="Contents"><a href="#overview">Engineering context</a><a href="#formulation">Mathematical formulation</a><a href="#constraints">Constraints at the optimum</a><a href="#landscape">Why it is hard</a><a href="#results">Reference results</a><a href="#solutions">Best known solutions</a><a href="#variants">Variants and pitfalls</a><a href="#implementation">Implementation</a><a href="#references">References</a></nav>
+  <article class="article"><section id="overview"><h2><span class="n">01</span>Engineering context</h2><p>A rectangular steel bar of height \(t\) and thickness \(b\) is attached to a rigid support by two fillet welds of throat \(h\) and length \(l\), one along its upper edge and one along its lower edge. A vertical load \(P = 6000\) lb acts at a distance \(L = 14\) in from the end of the welds. The designer pays for weld metal, which scales with \(h^2 l\), and for bar stock, which scales with \(t\,b\,(L+l)\). The problem was introduced by Ragsdell and Phillips <sup class="cite">[<a href="#ref-ragsdell1976">1</a>]</sup>, who solved it with geometric programming; the seven-constraint form used here was popularised by Coello Coello <sup class="cite">[<a href="#ref-coello2000">2</a>]</sup> and is the version found in almost every metaheuristic paper since.</p>
+<p>The weld group carries the load through combined direct and torsional shear. The direct component \(\tau'\) spreads \(P\) over the two weld throats, \(\sqrt2\,h\,l\). The eccentric load produces a moment \(M = P(L + l/2)\) about the weld centroid, which the welds resist as a polar section of moment \(J\); the resulting torsional shear \(\tau'' = MR/J\) is largest at the weld end farthest from the centroid, at radius \(R\). The two components add vectorially, which gives the cosine term in the shear expression below. The bar itself fails by bending at the support (stress \(\sigma\)), deflects at its tip (\(\delta\)), and can buckle laterally if it is too slender (critical load \(P_c\)).</p></section>
+<section id="formulation"><h2><span class="n">02</span>Mathematical formulation</h2><div class="eq">$$\min_{\mathbf x=(h,l,t,b)} \; f(\mathbf x) = 1.10471\,h^2 l + 0.04811\,t\,b\,(14+l)$$
+$$\begin{aligned}
+g_1 &= \tau(\mathbf x) - \tau_{\max} \le 0, & g_2 &= \sigma(\mathbf x) - \sigma_{\max} \le 0,\\
+g_3 &= h - b \le 0, & g_4 &= 0.10471\,h^2 + 0.04811\,t\,b\,(14+l) - 5 \le 0,\\
+g_5 &= 0.125 - h \le 0, & g_6 &= \delta(\mathbf x) - \delta_{\max} \le 0,\\
+g_7 &= P - P_c(\mathbf x) \le 0 &&
+\end{aligned}$$
+$$\tau = \sqrt{\tau'^2 + 2\tau'\tau''\frac{l}{2R} + \tau''^2},\quad \tau' = \frac{P}{\sqrt2\,h l},\quad \tau'' = \frac{MR}{J},\quad M = P\!\left(L+\tfrac l2\right)$$
+$$R = \sqrt{\tfrac{l^2}{4} + \left(\tfrac{h+t}{2}\right)^2},\qquad J = 2\left\{\sqrt2\,h l\left[\tfrac{l^2}{12} + \left(\tfrac{h+t}{2}\right)^2\right]\right\}$$
+$$\sigma = \frac{6PL}{b t^2},\qquad \delta = \frac{4PL^3}{E t^3 b},\qquad P_c = \frac{4.013\,E\sqrt{t^2 b^6/36}}{L^2}\left(1 - \frac{t}{2L}\sqrt{\frac{E}{4G}}\right)$$
+<p class="gap">P = 6000 lb, L = 14 in, E = 30×10⁶ psi, G = 12×10⁶ psi, τ<sub>max</sub> = 13 600 psi, σ<sub>max</sub> = 30 000 psi, δ<sub>max</sub> = 0.25 in; bounds 0.1 ≤ h, b ≤ 2 and 0.1 ≤ l, t ≤ 10.</p></div><h3>Design variables</h3><div class="tablewrap"><table class="data"><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th class="num">Bounds</th><th>Type</th><th class="num">Best known</th></tr></thead><tbody><tr><td>\(h\)</td><td>weld thickness</td><td>in</td><td class="num">[0.1, 2]</td><td>continuous</td><td class="num">0.2057296</td></tr><tr><td>\(l\)</td><td>weld length</td><td>in</td><td class="num">[0.1, 10]</td><td>continuous</td><td class="num">3.470489</td></tr><tr><td>\(t\)</td><td>bar height</td><td>in</td><td class="num">[0.1, 10]</td><td>continuous</td><td class="num">9.036624</td></tr><tr><td>\(b\)</td><td>bar thickness</td><td>in</td><td class="num">[0.1, 2]</td><td>continuous</td><td class="num">0.2057296</td></tr></tbody></table></div></section>
+<section id="constraints"><h2><span class="n">03</span>Constraints at the optimum</h2><ul><li><strong>\(g_1\) shear</strong>, <strong>\(g_2\) bending</strong> and <strong>\(g_7\) buckling</strong> are all active at the optimum (utilisation 1.000 in the gauges above). Together they fix the weld size and the bar section.</li><li><strong>\(g_3\) \(h \le b\)</strong> is a fabrication rule: a fillet cannot be thicker than the plate it joins. It is also active, so the optimum has \(h = b\).</li><li><strong>\(g_4\) cost cap</strong>, <strong>\(g_5\) minimum weld</strong> and <strong>\(g_6\) deflection</strong> are slack. The cost cap uses the coefficient 0.10471, not 1.10471; this is how the constraint appears in the source literature and it is reproduced unchanged.</li></ul></section>
+<section id="landscape"><h2><span class="n">04</span>Why it is hard</h2><p>Four of the seven constraints are nonlinear and four are active at the solution, so the optimum sits at a vertex of a curved feasible region. Shear stress grows quickly as \(h\) or \(l\) shrinks, which makes the feasible region narrow in the direction that reduces cost. The landscape slice over \((h,l)\) below shows how small the feasible region is: with \(t\) and \(b\) held at their optimal values, only a thin sliver remains, bounded by \(h \le b\) on one side and by the shear limit on the other.</p><figure><div class="frame heatwrap"><div class="heatbox"><canvas id="heat" aria-label="Objective landscape slice"></canvas></div><div class="ctl"><label>Horizontal axis<select id="heat-i"></select></label><label>Vertical axis<select id="heat-j"></select></label><button class="btn" id="heat-redraw">Redraw at current design</button><p class="gap" style="margin-top:14px">Colour: objective (log-scaled, blue = low). Darkened, striped cells are infeasible. White ring: current design; amber triangle: best known. Click to move the design.</p></div></div><figcaption><b>Figure 1.2.</b> Two-dimensional slice of the objective through the current design. All other variables are held at their values in the lab panel.</figcaption></figure></section>
+<section id="results"><h2><span class="n">05</span>Reference results</h2><p>Every problem in the atlas is solved by the same reference algorithm, DE/rand/1/bin with Deb's feasibility rules, using 25 independent seeds (1..25) and a budget of 20,000 evaluations. The protocol is described in <a href="../methodology.html">Methodology</a>. These runs are not tuned and are not meant as a competitive result: they are a fixed, reproducible baseline that continuous integration re-checks whenever the engine changes.</p>
+      <figure><div class="frame plots"><canvas id="res-conv"></canvas><canvas id="res-box"></canvas></div><figcaption><b>Figure 1.3.</b> Left: median error to the best known value against evaluations, with the inter-quartile band. Right: distribution of final feasible values; the dashed line marks the best known value.</figcaption></figure>
+      <div id="res-table"></div><p class="note cyan" id="res-note">Best known value \(f^\star = 1.72485231\). Source: Coello Coello (2000); widely reproduced.</p></section>
+<section id="solutions"><h2><span class="n">06</span>Best known solutions</h2><div class="tablewrap"><table class="data"><thead><tr><th>Source</th><th class="num">f</th><th class="num">x</th></tr></thead><tbody>
+      <tr><td>Coello Coello (2000); widely reproduced</td><td class="num">1.72485231</td><td class="num" style="white-space:normal">(0.2057296, 3.470489, 9.036624, 0.2057296)</td></tr>
+      
+      <tr><td>Atlas reference DE, best of 25 (seed 3)</td><td class="num">1.724852309</td><td class="num" style="white-space:normal">(0.20573, 3.47049, 9.03662, 0.20573)</td></tr></tbody></table></div>
+      <p>All values in this table were <strong>re-evaluated with the atlas engine</strong>, not copied. Where a published design vector, when re-evaluated, gives a value different from the one printed in its source, the computed value is shown.</p></section>
+<section id="variants"><h2><span class="n">07</span>Variants and pitfalls</h2><p>Three versions are in circulation and their optima are <em>not</em> comparable. (i) The original Ragsdell–Phillips model has different bounds and a different deflection formula. (ii) The version used here, with seven constraints, has \(f^\star \approx 1.724852\). (iii) Some papers drop \(g_4\) and \(g_5\) or change the bounds on \(h\) and \(b\) to \([0.125, 5]\). Before you quote a "better than best known" result, check that the constraint set and bounds match.</p></section>
+<section id="implementation"><h2><span class="n">08</span>Implementation</h2><p>The reference implementation is a pure function in <a href="https://github.com/OWNER/optimization-benchmark-atlas/blob/main/assets/js/engine/problems.js"><code>assets/js/engine/problems.js</code></a>. It returns the objective, the inequality vector \(\mathbf g\) (feasible when \(\mathbf g \le 0\)) and the auxiliary physical quantities used by the visualisation:</p>
+<pre class="eq" style="font:13.5px/1.55 var(--mono)">import { PROBLEMS, evaluate } from './assets/js/engine/problems.js';
+const p = PROBLEMS['weldedbeam'];
+const r = evaluate(p, [0.20573, 3.47049, 9.03662, 0.20573]);
+// r.f, r.g, r.cv (total violation), r.aux</pre></section>
+<section id="references"><h2><span class="n">09</span>References</h2><ol class="refs"><li id="ref-ragsdell1976">Ragsdell, K. M., & Phillips, D. T. (1976). Optimal design of a class of welded structures using geometric programming. <i>ASME Journal of Engineering for Industry</i>, 98(3), 1021–1025. <span class="doi">doi:10.1115/1.3438995</span></li><li id="ref-coello2000">Coello Coello, C. A. (2000). Use of a self-adaptive penalty approach for engineering optimization problems. <i>Computers in Industry</i>, 41(2), 113–127. <span class="doi">doi:10.1016/S0166-3615(99)00046-9</span></li><li id="ref-coello2002">Coello Coello, C. A., & Mezura-Montes, E. (2002). Constraint-handling in genetic algorithms through the use of dominance-based tournament selection. <i>Advanced Engineering Informatics</i>, 16(3), 193–203. <span class="doi">doi:10.1016/S1474-0346(02)00011-3</span></li><li id="ref-deb2000">Deb, K. (2000). An efficient constraint handling method for genetic algorithms. <i>Computer Methods in Applied Mechanics and Engineering</i>, 186(2–4), 311–338. <span class="doi">doi:10.1016/S0045-7825(99)00389-8</span></li></ol></section>
+  <p style="margin-top:50px;display:flex;justify-content:space-between;font:15px var(--sans)"><a href="wdspes.html">← Pescara network (WDS PES)</a><a href="pressurevessel.html">Pressure vessel design →</a></p></article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <div><b style="color:var(--ink)">Real-World Optimization Benchmark Atlas</b><br>v1.11.0 · 2026 · Center of Real Time Computer Systems<br>Content CC BY 4.0 · Code MIT</div>
+  <div>Every number on this site is computed by the open engine in <code>assets/js/engine</code><br>and regression-tested in continuous integration.</div>
+  <div><a href="../about.html#cite">How to cite</a> · <a href="../methodology.html">Protocol</a> · <a href="../references.html">Bibliography</a></div>
+</div></footer>
+<script type="module" src="../assets/js/ui/problem-page.js"></script>
+</body></html>

@@ -1,0 +1,21 @@
+{
+  "name": "optimization-benchmark-atlas",
+  "version": "1.0.0",
+  "description": "Interactive, scientifically rigorous atlas of real-world benchmark optimization problems with 3-D simulations.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "results": "node scripts/reference.mjs",
+    "check:results": "node scripts/reference.mjs --check",
+    "build": "node scripts/build.mjs",
+    "check:build": "node scripts/build.mjs && git diff --exit-code -- '*.html' data/search.json",
+    "serve": "python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "katex": "0.16.11",
+    "three": "0.170.0"
+  }
+}

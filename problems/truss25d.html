@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>25-bar space truss, per-member (BoCoDe) · Benchmark Atlas</title>
+<meta name="description" content="The 25-bar transmission tower as BoCoDe codes it: one area per member, a uniform stress limit, and displacement limits on the horizontal components only.">
+<meta property="og:title" content="25-bar space truss, per-member (BoCoDe)"><meta property="og:description" content="The 25-bar transmission tower as BoCoDe codes it: one area per member, a uniform stress limit, and displacement limits on the horizontal components only."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0e13">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/atlas.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/site.js" data-base="../"></script>
+</head>
+<body data-problem="truss25d">
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="topbar"><div class="in">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0a640"/><stop offset="1" stop-color="#56c8dc"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="none" stroke="url(#lg)" stroke-width="1.6"/><path d="M5 22 Q11 6 16 15 T27 10" fill="none" stroke="#e9eef3" stroke-width="1.6"/><circle cx="16.3" cy="15.4" r="2.6" fill="#f0a640"/><path d="M4 16h24M16 4v24" stroke="#56c8dc" stroke-opacity=".35" stroke-width=".8"/></svg><span>Benchmark Atlas<small>real-world optimisation</small></span></a>
+  <nav class="nav" id="nav"><a href="../index.html">Atlas</a><a href="../problems/index.html" aria-current="page">Problems</a><a href="../methodology.html">Methodology</a><a href="../suites.html">Suites</a><a href="../glossary.html">Glossary</a><a href="../references.html">References</a><a href="../about.html">About</a></nav>
+  <div class="search"><input id="q" type="search" placeholder="Search problems, terms…" aria-label="Search"><div class="results" id="qr"></div></div>
+  <button class="menu-btn" id="menu" aria-label="Menu">☰</button>
+</div></header>
+<main id="main">
+
+<div class="wrap" style="padding-top:34px">
+  <div class="kicker">Structural · Problem 47 of 86</div>
+  <h1>25-bar space truss, per-member (BoCoDe)</h1>
+  <p class="lede">The 25-bar transmission tower as BoCoDe codes it: one area per member, a uniform stress limit, and displacement limits on the horizontal components only.</p>
+  <div class="chips"><span class="chip"><b>25</b> variables</span><span class="chip"><b>31</b> inequality constraints</span><span class="chip">continuous</span><span class="chip accent">f* = 469.37204</span><span class="chip">id <b>truss25d</b></span></div>
+  <div class="lab" id="lab" aria-label="Interactive 3-D lab"></div>
+  <p class="gap" style="margin-top:10px">Drag to orbit · scroll to zoom · right-drag to pan. Sliders change the design; choose one of eight optimisers and press <b>Optimise</b>, or <b>Compare all</b> to race them on the same seed and budget.</p>
+</div>
+<div class="layout wrap">
+  <nav class="toc" aria-label="Contents"><a href="#overview">Engineering context</a><a href="#formulation">Mathematical formulation</a><a href="#constraints">Constraints at the optimum</a><a href="#landscape">Why it is hard</a><a href="#results">Reference results</a><a href="#solutions">Best known solutions</a><a href="#variants">Variants and pitfalls</a><a href="#implementation">Implementation</a><a href="#references">References</a></nav>
+  <article class="article"><section id="overview"><h2><span class="n">01</span>Engineering context</h2><p>The 25-bar tower is a standard structural test, and the atlas has the classic version, with eight member groups, two load cases and group-specific buckling limits. BoCoDe's <code>Truss25D</code>, which cites Le et al. <sup class="cite">[<a href="#ref-le2019truss">1</a>]</sup>, is a different problem on the same geometry, shifted so that all coordinates are positive. It differs in four ways:</p>
+<ul><li>every member is sized separately (25 variables);</li>
+<li>a single load case applies 1 kip, −10 kips and −10 kips at the top joints, plus small lateral loads;</li>
+<li>the stress limit is a uniform ±40 ksi;</li>
+<li>only the \(x\) and \(y\) displacement components of the six free joints are limited, to 0.35 in.</li></ul>
+<p>The vertical displacement is not checked. The 3-D model draws member radii proportional to \(\sqrt{A}\), colours the members by stress utilisation and exaggerates the deflected shape.</p><p class="note cyan">Ported from <code>bocode/opt_problems/engineering/Truss25D.py</code> in BoCoDe <sup class="cite">[<a href="#ref-yu2026bocode">2</a>]</sup>. BoCoDe maximises \(-f\); the atlas minimises \(f\). At random points the atlas implementation agrees with the BoCoDe code to machine precision in \(f\) and in every \(g_i\) BoCoDe solves the trusses with the <i>slientruss3d</i> package <sup class="cite">[<a href="#ref-slientruss3d">3</a>]</sup>; the atlas uses its own direct-stiffness solver, and the two agree to 10⁻¹⁵.</p></section>
+<section id="formulation"><h2><span class="n">02</span>Mathematical formulation</h2><div class="eq">$$\min W = \rho \sum_{e=1}^{25} A_e L_e\quad\text{s.t.}\quad |\sigma_e| \le 40\ \text{ksi}\ (e = 1..25),\qquad \max(|u_{x,j}|, |u_{y,j}|) \le 0.35\ \text{in}\ (j = 1..6),\qquad 0.1 \le A_e \le 3.4\ \text{in}^2$$
+$$E = 10^7\ \text{psi},\qquad \rho = 0.1\ \text{lb/in}^3,\qquad K(A)\,u = F$$</div><h3>Design variables</h3><p>The 25 variables are the Cartesian coordinates \((x_k, y_k, z_k)\) of the 13 atoms, each bounded to \([-2, 2]\) in units of \(\sigma\). The Mackay icosahedron is available from the <em>Best known</em> button.</p></section>
+<section id="constraints"><h2><span class="n">03</span>Constraints at the optimum</h2><p>The best design the atlas found weighs <strong>469.372 lb</strong>. Six members sit at the minimum area. The only active constraints are the horizontal displacement limits of the two top joints, and the highest stress anywhere is 5.7 ksi, a seventh of the limit. Stiffness governs completely. Five independent SHADE runs and five DE runs, each of 600 000 evaluations, ended between 469.373 and 469.402, and a final SLSQP polish lowered the best to 469.372.</p></section>
+<section id="landscape"><h2><span class="n">04</span>Why it is hard</h2><p>Note that BoCoDe's <code>MemberType</code> defaults to steel (E = 3 × 10⁷ psi, ρ = 0.283 lb/in³). The problem class overrides both with aluminium values, which is what the code actually evaluates and what the atlas uses. The nonsmooth constraint \(\max(|u_x|, |u_y|)\) has kinks wherever the two components are equal, and the per-member parametrisation triples the dimension of the classic problem. The reference DE runs reach 469.637 (median 469.871).</p><figure><div class="frame heatwrap"><div class="heatbox"><canvas id="heat" aria-label="Objective landscape slice"></canvas></div><div class="ctl"><label>Horizontal axis<select id="heat-i"></select></label><label>Vertical axis<select id="heat-j"></select></label><button class="btn" id="heat-redraw">Redraw at current design</button><p class="gap" style="margin-top:14px">Colour: objective (log-scaled, blue = low). Darkened, striped cells are infeasible. White ring: current design; amber triangle: best known. Click to move the design.</p></div></div><figcaption><b>Figure 47.2.</b> Two-dimensional slice of the objective through the current design. All other variables are held at their values in the lab panel.</figcaption></figure></section>
+<section id="results"><h2><span class="n">05</span>Reference results</h2><p>Every problem in the atlas is solved by the same reference algorithm, DE/rand/1/bin with Deb's feasibility rules, using 25 independent seeds (1..25) and a budget of 150,000 evaluations. The protocol is described in <a href="../methodology.html">Methodology</a>. These runs are not tuned and are not meant as a competitive result: they are a fixed, reproducible baseline that continuous integration re-checks whenever the engine changes.</p>
+      <figure><div class="frame plots"><canvas id="res-conv"></canvas><canvas id="res-box"></canvas></div><figcaption><b>Figure 47.3.</b> Left: median error to the best known value against evaluations, with the inter-quartile band. Right: distribution of final feasible values; the dashed line marks the best known value.</figcaption></figure>
+      <div id="res-table"></div><p class="note cyan" id="res-note">Best known value \(f^\star = 469.3720383\). Source: best design found by the atlas (DE and SHADE, 25 runs each).</p></section>
+<section id="solutions"><h2><span class="n">06</span>Best known solutions</h2><div class="tablewrap"><table class="data"><thead><tr><th>Source</th><th class="num">f</th><th class="num">x</th></tr></thead><tbody>
+      <tr><td>best design found by the atlas (DE and SHADE, 25 runs each)</td><td class="num">469.3720383</td><td class="num" style="white-space:normal">icosahedral coordinates (see lab)</td></tr>
+      
+      <tr><td>Atlas reference DE, best of 25 (seed 18)</td><td class="num">469.6365522</td><td class="num" style="white-space:normal">—</td></tr></tbody></table></div>
+      <p>All values in this table were <strong>re-evaluated with the atlas engine</strong>, not copied. Where a published design vector, when re-evaluated, gives a value different from the one printed in its source, the computed value is shown.</p></section>
+<section id="variants"><h2><span class="n">07</span>Variants and pitfalls</h2><p>BoCoDe's <code>Truss10D</code> is identical to the atlas's existing <a href="truss10.html">10-bar truss</a>: the same nodes, members, loads, limits and bounds. The atlas checked weights and stresses against slientruss3d at random designs. Its per-joint \(\max(|u_x|, |u_y|)\) constraints define the same feasible set as the atlas's per-component ones, so the atlas does not add it again. <code>Truss25D</code> also accepts an 8-variable grouped input. That grouped problem still uses BoCoDe's loads and limits, so it is not the classic grouped problem either.</p></section>
+<section id="implementation"><h2><span class="n">08</span>Implementation</h2><p>The reference implementation is a pure function in <a href="https://github.com/OWNER/optimization-benchmark-atlas/blob/main/assets/js/engine/problems.js"><code>assets/js/engine/problems.js</code></a>. It returns the objective, the inequality vector \(\mathbf g\) (feasible when \(\mathbf g \le 0\)) and the auxiliary physical quantities used by the visualisation:</p>
+<pre class="eq" style="font:13.5px/1.55 var(--mono)">import { PROBLEMS, evaluate } from './assets/js/engine/problems.js';
+const p = PROBLEMS['truss25d'];
+const r = evaluate(p, x);
+// r.f, r.g, r.cv (total violation), r.aux</pre></section>
+<section id="references"><h2><span class="n">09</span>References</h2><ol class="refs"><li id="ref-le2019truss">Le, D. T., Bui, D.-K., Ngo, T. D., Nguyen, Q.-H., & Nguyen-Xuan, H. (2019). A novel hybrid method combining electromagnetism-like mechanism and firefly algorithms for constrained design optimization of discrete truss structures. <i>Computers &amp; Structures</i>, 212, 20–42. <span class="doi">doi:10.1016/j.compstruc.2018.10.017</span></li><li id="ref-yu2026bocode">Yu, R. T.-Y., Hatterer, C., Narayanan, A., Picard, C., & Ahmed, F. (2026). BOCoDe: engineering-centered benchmarking for Bayesian optimization. arXiv:2608.15073. Code: <a href="https://github.com/rosenyu304/BOCoDe">github.com/rosenyu304/BOCoDe</a> (MIT licence).</li><li id="ref-slientruss3d">Cheng, S.-C. <i>slientruss3d</i>: stable 3-D truss analysis in Python (software). <a href="https://github.com/leo27945875/Python_Stable_3D_Truss_Analysis">github.com/leo27945875/Python_Stable_3D_Truss_Analysis</a>.</li><li id="ref-schutte2003">Schutte, J. F., & Groenwold, A. A. (2003). Sizing design of truss structures using particle swarms. <i>Structural and Multidisciplinary Optimization</i>, 25(4), 261–269. <span class="doi">doi:10.1007/s00158-003-0316-5</span></li></ol></section>
+  <p style="margin-top:50px;display:flex;justify-content:space-between;font:15px var(--sans)"><a href="pearl.html">← PEARL ocean-platform design</a><a href="truss72d4.html">72-bar space truss, per-member, four loads (BoCoDe) →</a></p></article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <div><b style="color:var(--ink)">Real-World Optimization Benchmark Atlas</b><br>v1.11.0 · 2026 · Center of Real Time Computer Systems<br>Content CC BY 4.0 · Code MIT</div>
+  <div>Every number on this site is computed by the open engine in <code>assets/js/engine</code><br>and regression-tested in continuous integration.</div>
+  <div><a href="../about.html#cite">How to cite</a> · <a href="../methodology.html">Protocol</a> · <a href="../references.html">Bibliography</a></div>
+</div></footer>
+<script type="module" src="../assets/js/ui/problem-page.js"></script>
+</body></html>

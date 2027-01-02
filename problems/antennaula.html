@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear antenna array sidelobe suppression · Benchmark Atlas</title>
+<meta name="description" content="Taper the excitation of a 16-element half-wavelength linear array so that its peak sidelobe outside a fixed main-beam region is as low as possible.">
+<meta property="og:title" content="Linear antenna array sidelobe suppression"><meta property="og:description" content="Taper the excitation of a 16-element half-wavelength linear array so that its peak sidelobe outside a fixed main-beam region is as low as possible."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0e13">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/atlas.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/site.js" data-base="../"></script>
+</head>
+<body data-problem="antennaula">
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="topbar"><div class="in">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0a640"/><stop offset="1" stop-color="#56c8dc"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="none" stroke="url(#lg)" stroke-width="1.6"/><path d="M5 22 Q11 6 16 15 T27 10" fill="none" stroke="#e9eef3" stroke-width="1.6"/><circle cx="16.3" cy="15.4" r="2.6" fill="#f0a640"/><path d="M4 16h24M16 4v24" stroke="#56c8dc" stroke-opacity=".35" stroke-width=".8"/></svg><span>Benchmark Atlas<small>real-world optimisation</small></span></a>
+  <nav class="nav" id="nav"><a href="../index.html">Atlas</a><a href="../problems/index.html" aria-current="page">Problems</a><a href="../methodology.html">Methodology</a><a href="../suites.html">Suites</a><a href="../glossary.html">Glossary</a><a href="../references.html">References</a><a href="../about.html">About</a></nav>
+  <div class="search"><input id="q" type="search" placeholder="Search problems, terms…" aria-label="Search"><div class="results" id="qr"></div></div>
+  <button class="menu-btn" id="menu" aria-label="Menu">☰</button>
+</div></header>
+<main id="main">
+
+<div class="wrap" style="padding-top:34px">
+  <div class="kicker">Electromagnetics · Problem 14 of 86</div>
+  <h1>Linear antenna array sidelobe suppression</h1>
+  <p class="lede">Taper the excitation of a 16-element half-wavelength linear array so that its peak sidelobe outside a fixed main-beam region is as low as possible.</p>
+  <div class="chips"><span class="chip"><b>8</b> variables</span><span class="chip"><b>0</b> inequality constraints</span><span class="chip">continuous</span><span class="chip">optimum unknown</span><span class="chip">id <b>antennaula</b></span></div>
+  <div class="lab" id="lab" aria-label="Interactive 3-D lab"></div>
+  <p class="gap" style="margin-top:10px">Drag to orbit · scroll to zoom · right-drag to pan. Sliders change the design; choose one of eight optimisers and press <b>Optimise</b>, or <b>Compare all</b> to race them on the same seed and budget.</p>
+</div>
+<div class="layout wrap">
+  <nav class="toc" aria-label="Contents"><a href="#overview">Engineering context</a><a href="#formulation">Mathematical formulation</a><a href="#constraints">Structure of the problem</a><a href="#landscape">Why it is hard</a><a href="#results">Reference results</a><a href="#solutions">Best known solutions</a><a href="#variants">Variants and pitfalls</a><a href="#implementation">Implementation</a><a href="#references">References</a></nav>
+  <article class="article"><section id="overview"><h2><span class="n">01</span>Engineering context</h2><p>A uniform linear array (ULA) of \(N\) isotropic elements spaced \(d\) wavelengths apart radiates the array factor \(AF(u) = \sum_n w_n e^{j 2\pi n d u}\), where \(u = \sin\theta\) is the direction cosine from broadside <sup class="cite">[<a href="#ref-balanis2016">1</a>]</sup>. With uniform weights the first sidelobe is −13.3 dB. Tapering the weights lowers the sidelobes at the cost of a wider main beam. Dolph <sup class="cite">[<a href="#ref-dolph1946">2</a>]</sup> showed that the Chebyshev taper is optimal in the following sense: for a given null-to-null beamwidth, it makes all sidelobes equal and as low as possible.</p>
+<p>The atlas instance (<code>antennaula</code>) uses \(N = 16\) elements, \(d = \lambda/2\), symmetric real weights \(w_1..w_8 \in [0, 1]\) (centre outwards) and a fixed sidelobe region \(|u| \ge 0.2\). The 3-D view shows the dipoles over a ground plane, glowing in proportion to their excitation, and the far-field pattern as a surface whose radius is proportional to the field in dB plus 50. Press <em>Optimise</em> and watch the sidelobe "petals" collapse while the main beam stays broadside.</p></section>
+<section id="formulation"><h2><span class="n">02</span>Mathematical formulation</h2><div class="eq">$$\min_{\mathbf w \in [0,1]^{8}} f(\mathbf w) = \max_{u \in [u_s, 1]} 20\log_{10}\frac{|AF(u;\mathbf w)|}{|AF(0;\mathbf w)|},\qquad AF(u;\mathbf w) = 2\sum_{n=1}^{8} w_n \cos\!\big((n - \tfrac12)\,2\pi d u\big)$$
+$$N = 16,\quad d = 0.5,\quad u_s = 0.2\ \ (\text{801-point grid})$$</div><h3>Design variables</h3><div class="tablewrap"><table class="data"><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th class="num">Bounds</th><th>Type</th><th class="num">Best atlas run</th></tr></thead><tbody><tr><td>\(w_{1}\)</td><td>excitation, element pair 1</td><td>–</td><td class="num">[0, 1]</td><td>continuous</td><td class="num">0.98926</td></tr><tr><td>\(w_{2}\)</td><td>excitation, element pair 2</td><td>–</td><td class="num">[0, 1]</td><td>continuous</td><td class="num">0.932806</td></tr><tr><td>\(w_{3}\)</td><td>excitation, element pair 3</td><td>–</td><td class="num">[0, 1]</td><td>continuous</td><td class="num">0.827719</td></tr><tr><td>\(w_{4}\)</td><td>excitation, element pair 4</td><td>–</td><td class="num">[0, 1]</td><td>continuous</td><td class="num">0.688163</td></tr><tr><td>\(w_{5}\)</td><td>excitation, element pair 5</td><td>–</td><td class="num">[0, 1]</td><td>continuous</td><td class="num">0.531945</td></tr><tr><td>\(w_{6}\)</td><td>excitation, element pair 6</td><td>–</td><td class="num">[0, 1]</td><td>continuous</td><td class="num">0.377313</td></tr><tr><td>\(w_{7}\)</td><td>excitation, element pair 7</td><td>–</td><td class="num">[0, 1]</td><td>continuous</td><td class="num">0.239875</td></tr><tr><td>\(w_{8}\)</td><td>excitation, element pair 8</td><td>–</td><td class="num">[0, 1]</td><td>continuous</td><td class="num">0.167468</td></tr></tbody></table></div></section>
+<section id="constraints"><h2><span class="n">03</span>Structure of the problem</h2><p>The only constraints are the bounds on the weights. Because the objective is a ratio, it is invariant to a common scaling of all weights; the bounds remove this degeneracy only partly, so many equivalent optima exist.</p></section>
+<section id="landscape"><h2><span class="n">04</span>Why it is hard</h2><p>The objective is a maximum over a continuum of directions. It is non-smooth wherever two sidelobes tie, and an optimum has several equal sidelobes. As a comparator, the Dolph–Chebyshev taper whose first null falls exactly at \(u_s\) has a sidelobe level of -33.23 dB. The atlas reference DE runs reach -35.6018 dB (median -35.6018 dB). They beat the Chebyshev taper because the benchmark constrains <em>where</em> the sidelobes start, not the null-to-null beamwidth, and a non-equiripple taper can use that freedom.</p><figure><div class="frame heatwrap"><div class="heatbox"><canvas id="heat" aria-label="Objective landscape slice"></canvas></div><div class="ctl"><label>Horizontal axis<select id="heat-i"></select></label><label>Vertical axis<select id="heat-j"></select></label><button class="btn" id="heat-redraw">Redraw at current design</button><p class="gap" style="margin-top:14px">Colour: objective (log-scaled, blue = low). Darkened, striped cells are infeasible. White ring: current design; amber triangle: best known. Click to move the design.</p></div></div><figcaption><b>Figure 14.2.</b> Two-dimensional slice of the objective through the current design. All other variables are held at their values in the lab panel.</figcaption></figure></section>
+<section id="results"><h2><span class="n">05</span>Reference results</h2><p>Every problem in the atlas is solved by the same reference algorithm, DE/rand/1/bin with Deb's feasibility rules, using 25 independent seeds (1..25) and a budget of 50,000 evaluations. The protocol is described in <a href="../methodology.html">Methodology</a>. These runs are not tuned and are not meant as a competitive result: they are a fixed, reproducible baseline that continuous integration re-checks whenever the engine changes.</p>
+      <figure><div class="frame plots"><canvas id="res-conv"></canvas><canvas id="res-box"></canvas></div><figcaption><b>Figure 14.3.</b> Left: median objective against evaluations, with the inter-quartile band. Right: distribution of final feasible values.</figcaption></figure>
+      <div id="res-table"></div><p class="note cyan" id="res-note"></p></section>
+<section id="solutions"><h2><span class="n">06</span>Best known solutions</h2><div class="tablewrap"><table class="data"><thead><tr><th>Source</th><th class="num">f</th><th class="num">x</th></tr></thead><tbody>
+      
+      
+      <tr><td>Atlas reference DE, best of 25 (seed 9)</td><td class="num">-35.60183188</td><td class="num" style="white-space:normal">(0.98926, 0.932806, 0.827719, 0.688163, 0.531945, 0.377313, 0.239875, 0.167468)</td></tr></tbody></table></div>
+      <p>All values in this table were <strong>re-evaluated with the atlas engine</strong>, not copied. Where a published design vector, when re-evaluated, gives a value different from the one printed in its source, the computed value is shown.</p></section>
+<section id="variants"><h2><span class="n">07</span>Variants and pitfalls</h2><p>CEC 2011 problem 10 <sup class="cite">[<a href="#ref-das2010">3</a>]</sup> optimises the amplitudes and phases of a <em>circular</em> array (<code>antennaarray</code> in the catalogue). Khodier and Christodoulou <sup class="cite">[<a href="#ref-khodier2005">4</a>]</sup> optimise element <em>positions</em> with null constraints. These are different problems with different optima.</p></section>
+<section id="implementation"><h2><span class="n">08</span>Implementation</h2><p>The reference implementation is a pure function in <a href="https://github.com/OWNER/optimization-benchmark-atlas/blob/main/assets/js/engine/problems.js"><code>assets/js/engine/problems.js</code></a>. It returns the objective, the inequality vector \(\mathbf g\) (feasible when \(\mathbf g \le 0\)) and the auxiliary physical quantities used by the visualisation:</p>
+<pre class="eq" style="font:13.5px/1.55 var(--mono)">import { PROBLEMS, evaluate } from './assets/js/engine/problems.js';
+const p = PROBLEMS['antennaula'];
+const r = evaluate(p, x);
+// r.f, r.g, r.cv (total violation), r.aux</pre></section>
+<section id="references"><h2><span class="n">09</span>References</h2><ol class="refs"><li id="ref-balanis2016">Balanis, C. A. (2016). <i>Antenna Theory: Analysis and Design</i> (4th ed.). Wiley, Hoboken.</li><li id="ref-dolph1946">Dolph, C. L. (1946). A current distribution for broadside arrays which optimizes the relationship between beam width and side-lobe level. <i>Proceedings of the IRE</i>, 34(6), 335–348. <span class="doi">doi:10.1109/JRPROC.1946.225956</span></li><li id="ref-das2010">Das, S., & Suganthan, P. N. (2010). <i>Problem definitions and evaluation criteria for CEC 2011 competition on testing evolutionary algorithms on real world optimization problems</i>. Technical report, Jadavpur University and Nanyang Technological University.</li><li id="ref-khodier2005">Khodier, M. M., & Christodoulou, C. G. (2005). Linear array geometry synthesis with minimum sidelobe level and null control using particle swarm optimization. <i>IEEE Transactions on Antennas and Propagation</i>, 53(8), 2674–2679. <span class="doi">doi:10.1109/TAP.2005.851762</span></li></ol></section>
+  <p style="margin-top:50px;display:flex;justify-content:space-between;font:15px var(--sans)"><a href="polyphase.html">← Spread-spectrum radar polyphase code design</a><a href="ik6dof.html">Inverse kinematics of a 6-DOF arm (UR5) →</a></p></article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <div><b style="color:var(--ink)">Real-World Optimization Benchmark Atlas</b><br>v1.11.0 · 2026 · Center of Real Time Computer Systems<br>Content CC BY 4.0 · Code MIT</div>
+  <div>Every number on this site is computed by the open engine in <code>assets/js/engine</code><br>and regression-tested in continuous integration.</div>
+  <div><a href="../about.html#cite">How to cite</a> · <a href="../methodology.html">Protocol</a> · <a href="../references.html">Bibliography</a></div>
+</div></footer>
+<script type="module" src="../assets/js/ui/problem-page.js"></script>
+</body></html>

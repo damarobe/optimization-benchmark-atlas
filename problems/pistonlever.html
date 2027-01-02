@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piston lever · Benchmark Atlas</title>
+<meta name="description" content="Locate the pivot and size the hydraulic cylinder of a lever that lifts a 10-kip load through 45°, using as little oil as possible. One bound decides whether the optimum is 8.41 or 1.06.">
+<meta property="og:title" content="Piston lever"><meta property="og:description" content="Locate the pivot and size the hydraulic cylinder of a lever that lifts a 10-kip load through 45°, using as little oil as possible. One bound decides whether the optimum is 8.41 or 1.06."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0e13">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/atlas.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/site.js" data-base="../"></script>
+</head>
+<body data-problem="pistonlever">
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="topbar"><div class="in">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0a640"/><stop offset="1" stop-color="#56c8dc"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="none" stroke="url(#lg)" stroke-width="1.6"/><path d="M5 22 Q11 6 16 15 T27 10" fill="none" stroke="#e9eef3" stroke-width="1.6"/><circle cx="16.3" cy="15.4" r="2.6" fill="#f0a640"/><path d="M4 16h24M16 4v24" stroke="#56c8dc" stroke-opacity=".35" stroke-width=".8"/></svg><span>Benchmark Atlas<small>real-world optimisation</small></span></a>
+  <nav class="nav" id="nav"><a href="../index.html">Atlas</a><a href="../problems/index.html" aria-current="page">Problems</a><a href="../methodology.html">Methodology</a><a href="../suites.html">Suites</a><a href="../glossary.html">Glossary</a><a href="../references.html">References</a><a href="../about.html">About</a></nav>
+  <div class="search"><input id="q" type="search" placeholder="Search problems, terms…" aria-label="Search"><div class="results" id="qr"></div></div>
+  <button class="menu-btn" id="menu" aria-label="Menu">☰</button>
+</div></header>
+<main id="main">
+
+<div class="wrap" style="padding-top:34px">
+  <div class="kicker">Mechanical · Problem 63 of 86</div>
+  <h1>Piston lever</h1>
+  <p class="lede">Locate the pivot and size the hydraulic cylinder of a lever that lifts a 10-kip load through 45°, using as little oil as possible. One bound decides whether the optimum is 8.41 or 1.06.</p>
+  <div class="chips"><span class="chip"><b>4</b> variables</span><span class="chip"><b>4</b> inequality constraints</span><span class="chip">continuous</span><span class="chip accent">f* = 8.4126983</span><span class="chip">id <b>pistonlever</b></span></div>
+  <div class="lab" id="lab" aria-label="Interactive 3-D lab"></div>
+  <p class="gap" style="margin-top:10px">Drag to orbit · scroll to zoom · right-drag to pan. Sliders change the design; choose one of eight optimisers and press <b>Optimise</b>, or <b>Compare all</b> to race them on the same seed and budget.</p>
+</div>
+<div class="layout wrap">
+  <nav class="toc" aria-label="Contents"><a href="#overview">Engineering context</a><a href="#formulation">Mathematical formulation</a><a href="#constraints">Constraints at the optimum</a><a href="#landscape">Why it is hard</a><a href="#results">Reference results</a><a href="#solutions">Best known solutions</a><a href="#variants">Variants and pitfalls</a><a href="#implementation">Implementation</a><a href="#references">References</a></nav>
+  <article class="article"><section id="overview"><h2><span class="n">01</span>Engineering context</h2><p>A hydraulic cylinder pushes on a lever 240 in long that must raise a 10 000 lb load from horizontal to 45°. The design variables are the two coordinates of the cylinder's base pin (\(H\), \(B\)), the piston diameter \(D\) and the distance \(X\) from the lever pivot to the piston attachment. The oil volume swept during the lift is minimised, subject to moment balance at 45°, the lever's bending strength, a stroke limit and the piston fitting on its mount. The problem goes back to Vanderplaats <sup class="cite">[<a href="#ref-vanderplaats1984">1</a>]</sup> and is a common metaheuristic benchmark <sup class="cite">[<a href="#ref-bayzidi2021">2</a>]</sup>. It is included in the ENOPPY collection <sup class="cite">[<a href="#ref-enoppy">3</a>]</sup>. The 3-D model swings the lever through its range.</p><p class="note cyan">Implemented from the standard formulation; at 12 random points it agrees with the enoppy implementation to machine precision.</p></section>
+<section id="formulation"><h2><span class="n">02</span>Mathematical formulation</h2><div class="eq">$$L_1 = \sqrt{(X - B)^2 + H^2},\quad L_2 = \sqrt{(X\sin\theta + H)^2 + (B - X\cos\theta)^2},\quad R = \frac{|{-X}(X\sin\theta + H) + H(B - X\cos\theta)|}{L_1},\quad F = \frac{\pi P D^2}{4}$$
+$$\min f = \frac{\pi}{4} D^2 (L_2 - L_1)\quad\text{s.t.}\quad Q L\cos\theta \le R F,\quad Q (L - X) \le M_{\max},\quad 1.2 (L_2 - L_1) \le L_1,\quad D/2 \le B$$
+$$\theta = 45°,\ L = 240\ \text{in},\ M_{\max} = 1.8\times 10^6\ \text{lb·in},\ P = 1500\ \text{psi},\ Q = 10\,000\ \text{lb};\qquad 0.05 \le H, B, D \le 500,\ 0.05 \le X \le 120$$</div><h3>Design variables</h3><div class="tablewrap"><table class="data"><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th class="num">Bounds</th><th>Type</th><th class="num">Best known</th></tr></thead><tbody><tr><td>\(H\)</td><td>pivot height</td><td>in</td><td class="num">[0.05, 500]</td><td>continuous</td><td class="num">0.05</td></tr><tr><td>\(B\)</td><td>pivot offset</td><td>in</td><td class="num">[0.05, 500]</td><td>continuous</td><td class="num">2.041514</td></tr><tr><td>\(D\)</td><td>piston diameter</td><td>in</td><td class="num">[0.05, 500]</td><td>continuous</td><td class="num">4.083027</td></tr><tr><td>\(X\)</td><td>piston attachment distance</td><td>in</td><td class="num">[0.05, 120]</td><td>continuous</td><td class="num">120</td></tr></tbody></table></div></section>
+<section id="constraints"><h2><span class="n">03</span>Constraints at the optimum</h2><p>With the standard bounds above, the atlas reaches <strong>f = 8.412698</strong> at \(H = 0.05\), \(B = 2.04151\), \(D = 4.08303\), \(X = 120\), reproducing the published optimum (about 8.41). The moment balance is active, as are the piston-fit condition and the bounds on \(H\) and \(X\).</p></section>
+<section id="landscape"><h2><span class="n">04</span>Why it is hard</h2><p>The landscape is strongly deceptive. In one set of four DE and SHADE runs, all four converged to a different local optimum, with \(H = B = 500\), \(X = 60\) and \(f = 167.47\), twenty times worse; another set of runs with different seeds found 8.41. The good basin lies at a corner where two variables sit at their lower bounds. The reference DE runs reach 8.4127 (median 167.473).</p><figure><div class="frame heatwrap"><div class="heatbox"><canvas id="heat" aria-label="Objective landscape slice"></canvas></div><div class="ctl"><label>Horizontal axis<select id="heat-i"></select></label><label>Vertical axis<select id="heat-j"></select></label><button class="btn" id="heat-redraw">Redraw at current design</button><p class="gap" style="margin-top:14px">Colour: objective (log-scaled, blue = low). Darkened, striped cells are infeasible. White ring: current design; amber triangle: best known. Click to move the design.</p></div></div><figcaption><b>Figure 63.2.</b> Two-dimensional slice of the objective through the current design. All other variables are held at their values in the lab panel.</figcaption></figure></section>
+<section id="results"><h2><span class="n">05</span>Reference results</h2><p>Every problem in the atlas is solved by the same reference algorithm, DE/rand/1/bin with Deb's feasibility rules, using 25 independent seeds (1..25) and a budget of 20,000 evaluations. The protocol is described in <a href="../methodology.html">Methodology</a>. These runs are not tuned and are not meant as a competitive result: they are a fixed, reproducible baseline that continuous integration re-checks whenever the engine changes.</p>
+      <figure><div class="frame plots"><canvas id="res-conv"></canvas><canvas id="res-box"></canvas></div><figcaption><b>Figure 63.3.</b> Left: median error to the best known value against evaluations, with the inter-quartile band. Right: distribution of final feasible values; the dashed line marks the best known value.</figcaption></figure>
+      <div id="res-table"></div><p class="note cyan" id="res-note">Best known value \(f^\star = 8.412698323\). Source: global optimum by the atlas; compared with published values in the article.</p></section>
+<section id="solutions"><h2><span class="n">06</span>Best known solutions</h2><div class="tablewrap"><table class="data"><thead><tr><th>Source</th><th class="num">f</th><th class="num">x</th></tr></thead><tbody>
+      <tr><td>global optimum by the atlas; compared with published values in the article</td><td class="num">8.412698323</td><td class="num" style="white-space:normal">(0.05, 2.041514, 4.083027, 120)</td></tr>
+      
+      <tr><td>Atlas reference DE, best of 25 (seed 5)</td><td class="num">8.412698323</td><td class="num" style="white-space:normal">(0.05, 2.04151, 4.08303, 120)</td></tr></tbody></table></div>
+      <p>All values in this table were <strong>re-evaluated with the atlas engine</strong>, not copied. Where a published design vector, when re-evaluated, gives a value different from the one printed in its source, the computed value is shown.</p></section>
+<section id="variants"><h2><span class="n">07</span>Variants and pitfalls</h2><p>enoppy's <code>PistonLeverProblem</code> swaps the upper bounds of \(D\) and \(X\) (120 and 500 instead of 500 and 120). With \(X\) allowed up to 500, the optimum moves to \(X = 500\), \(D = 2.016\), \(f = 1.0574\): the lever becomes a different mechanism. This is why earlier versions of the atlas could not reproduce the published value and held the problem back. Results reported for the ENOPPY version are not comparable with the literature value.</p></section>
+<section id="implementation"><h2><span class="n">08</span>Implementation</h2><p>The reference implementation is a pure function in <a href="https://github.com/OWNER/optimization-benchmark-atlas/blob/main/assets/js/engine/problems.js"><code>assets/js/engine/problems.js</code></a>. It returns the objective, the inequality vector \(\mathbf g\) (feasible when \(\mathbf g \le 0\)) and the auxiliary physical quantities used by the visualisation:</p>
+<pre class="eq" style="font:13.5px/1.55 var(--mono)">import { PROBLEMS, evaluate } from './assets/js/engine/problems.js';
+const p = PROBLEMS['pistonlever'];
+const r = evaluate(p, [0.05, 2.04151, 4.08303, 120]);
+// r.f, r.g, r.cv (total violation), r.aux</pre></section>
+<section id="references"><h2><span class="n">09</span>References</h2><ol class="refs"><li id="ref-vanderplaats1984">Vanderplaats, G. N. (1984). <i>Numerical Optimization Techniques for Engineering Design: With Applications</i>. McGraw-Hill, New York.</li><li id="ref-bayzidi2021">Bayzidi, H., Talatahari, S., Saraee, M., & Lamarche, C.-P. (2021). Social network search for solving engineering optimization problems. <i>Computational Intelligence and Neuroscience</i>, 2021, 8548639. <span class="doi">doi:10.1155/2021/8548639</span></li><li id="ref-enoppy">Thieu, N. V. <i>ENOPPY: ENgineering Optimization Problems in PYthon</i>. Open-source library, github.com/thieu1995/enoppy.</li></ol></section>
+  <p style="margin-top:50px;display:flex;justify-content:space-between;font:15px var(--sans)"><a href="springcec30.html">← Compression spring, catalogue wire (CEC 2020 RC30)</a><a href="hen1.html">Heat exchanger network design, case 1 (CEC 2020 RC01) →</a></p></article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <div><b style="color:var(--ink)">Real-World Optimization Benchmark Atlas</b><br>v1.11.0 · 2026 · Center of Real Time Computer Systems<br>Content CC BY 4.0 · Code MIT</div>
+  <div>Every number on this site is computed by the open engine in <code>assets/js/engine</code><br>and regression-tested in continuous integration.</div>
+  <div><a href="../about.html#cite">How to cite</a> · <a href="../methodology.html">Protocol</a> · <a href="../references.html">Bibliography</a></div>
+</div></footer>
+<script type="module" src="../assets/js/ui/problem-page.js"></script>
+</body></html>

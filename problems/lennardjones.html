@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lennard-Jones atomic cluster (13 atoms) · Benchmark Atlas</title>
+<meta name="description" content="Arrange 13 atoms so that their total Lennard-Jones pair energy is minimal, a molecular-physics problem with an exponential number of local minima.">
+<meta property="og:title" content="Lennard-Jones atomic cluster (13 atoms)"><meta property="og:description" content="Arrange 13 atoms so that their total Lennard-Jones pair energy is minimal, a molecular-physics problem with an exponential number of local minima."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0e13">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/atlas.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/site.js" data-base="../"></script>
+</head>
+<body data-problem="lennardjones">
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="topbar"><div class="in">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0a640"/><stop offset="1" stop-color="#56c8dc"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="none" stroke="url(#lg)" stroke-width="1.6"/><path d="M5 22 Q11 6 16 15 T27 10" fill="none" stroke="#e9eef3" stroke-width="1.6"/><circle cx="16.3" cy="15.4" r="2.6" fill="#f0a640"/><path d="M4 16h24M16 4v24" stroke="#56c8dc" stroke-opacity=".35" stroke-width=".8"/></svg><span>Benchmark Atlas<small>real-world optimisation</small></span></a>
+  <nav class="nav" id="nav"><a href="../index.html">Atlas</a><a href="../problems/index.html" aria-current="page">Problems</a><a href="../methodology.html">Methodology</a><a href="../suites.html">Suites</a><a href="../glossary.html">Glossary</a><a href="../references.html">References</a><a href="../about.html">About</a></nav>
+  <div class="search"><input id="q" type="search" placeholder="Search problems, terms…" aria-label="Search"><div class="results" id="qr"></div></div>
+  <button class="menu-btn" id="menu" aria-label="Menu">☰</button>
+</div></header>
+<main id="main">
+
+<div class="wrap" style="padding-top:34px">
+  <div class="kicker">Chemistry · Problem 11 of 86</div>
+  <h1>Lennard-Jones atomic cluster (13 atoms)</h1>
+  <p class="lede">Arrange 13 atoms so that their total Lennard-Jones pair energy is minimal, a molecular-physics problem with an exponential number of local minima.</p>
+  <div class="chips"><span class="chip"><b>39</b> variables</span><span class="chip"><b>0</b> inequality constraints</span><span class="chip">continuous</span><span class="chip accent">f* = -44.326801</span><span class="chip">id <b>lennardjones</b></span></div>
+  <div class="lab" id="lab" aria-label="Interactive 3-D lab"></div>
+  <p class="gap" style="margin-top:10px">Drag to orbit · scroll to zoom · right-drag to pan. Sliders change the design; choose one of eight optimisers and press <b>Optimise</b>, or <b>Compare all</b> to race them on the same seed and budget.</p>
+</div>
+<div class="layout wrap">
+  <nav class="toc" aria-label="Contents"><a href="#overview">Engineering context</a><a href="#formulation">Mathematical formulation</a><a href="#constraints">Structure of the problem</a><a href="#landscape">Why it is hard</a><a href="#results">Reference results</a><a href="#solutions">Best known solutions</a><a href="#variants">Variants and pitfalls</a><a href="#implementation">Implementation</a><a href="#references">References</a></nav>
+  <article class="article"><section id="overview"><h2><span class="n">01</span>Engineering context</h2><p>The Lennard-Jones (LJ) potential <sup class="cite">[<a href="#ref-ljones1924">1</a>]</sup> models the interaction of two neutral atoms: a steep \(r^{-12}\) repulsion at short range and a \(r^{-6}\) dispersion attraction at long range. In reduced units (well depth \(\varepsilon = 1\), length scale \(\sigma = 1\)) the pair minimum is at \(r = 2^{1/6} \approx 1.122\) with energy −1. Finding the lowest-energy arrangement of \(N\) atoms is a classic global-optimisation benchmark. The number of local minima is believed to grow exponentially with \(N\), and the putative global minima for \(N \le 110\) were established by basin-hopping <sup class="cite">[<a href="#ref-wales1997">2</a>]</sup>.</p>
+<p>For \(N = 13\) the global minimum is the <strong>Mackay icosahedron</strong>: a central atom surrounded by twelve atoms at the vertices of an icosahedron. It has 42 nearest-neighbour contacts and energy −44.326801. Pressing <em>Best known</em> loads it; the atlas reconstructs it from the ideal icosahedron by gradient descent, and the unit tests check that energy to six decimals. Atoms are coloured by their share of the pair energy. The central atom, with twelve neighbours, is the most strongly bound.</p></section>
+<section id="formulation"><h2><span class="n">02</span>Mathematical formulation</h2><div class="eq">$$\min_{\mathbf x \in [-2, 2]^{3N}} E(\mathbf x) = 4\sum_{i<j}\left(r_{ij}^{-12} - r_{ij}^{-6}\right),\qquad r_{ij} = \lVert \mathbf p_i - \mathbf p_j \rVert,\quad N = 13$$</div><h3>Design variables</h3><p>The 39 variables are the Cartesian coordinates \((x_k, y_k, z_k)\) of the 13 atoms, each bounded to \([-2, 2]\) in units of \(\sigma\). The Mackay icosahedron is available from the <em>Best known</em> button.</p></section>
+<section id="constraints"><h2><span class="n">03</span>Structure of the problem</h2><p>The problem is box-constrained only. Because the energy is invariant to translations, rotations and permutations of identical atoms, every minimum is highly degenerate: there are \(13!\) atom labellings times a continuum of rigid motions. CEC 2011 problem 2 <sup class="cite">[<a href="#ref-das2010">3</a>]</sup> removes some of this degeneracy by fixing the first atom at the origin, the second on an axis and the third in a plane; the atlas keeps all \(3N\) coordinates for transparency.</p></section>
+<section id="landscape"><h2><span class="n">04</span>Why it is hard</h2><p>This is the hardest problem in the atlas for a general-purpose optimiser. The atlas reference DE runs reach a median energy of only -16.1215 (best -19.185) after 150 000 evaluations, far from −44.33. Without a local relaxation step, population methods cannot exploit the funnel structure of the landscape. Basin-hopping and memetic algorithms, which minimise locally after every move, find the icosahedron reliably. This gap is a useful reminder that a "general" optimiser may be a poor choice for a problem with known structure.</p><figure><div class="frame heatwrap"><div class="heatbox"><canvas id="heat" aria-label="Objective landscape slice"></canvas></div><div class="ctl"><label>Horizontal axis<select id="heat-i"></select></label><label>Vertical axis<select id="heat-j"></select></label><button class="btn" id="heat-redraw">Redraw at current design</button><p class="gap" style="margin-top:14px">Colour: objective (log-scaled, blue = low). Darkened, striped cells are infeasible. White ring: current design; amber triangle: best known. Click to move the design.</p></div></div><figcaption><b>Figure 11.2.</b> Two-dimensional slice of the objective through the current design. All other variables are held at their values in the lab panel.</figcaption></figure></section>
+<section id="results"><h2><span class="n">05</span>Reference results</h2><p>Every problem in the atlas is solved by the same reference algorithm, DE/rand/1/bin with Deb's feasibility rules, using 25 independent seeds (1..25) and a budget of 150,000 evaluations. The protocol is described in <a href="../methodology.html">Methodology</a>. These runs are not tuned and are not meant as a competitive result: they are a fixed, reproducible baseline that continuous integration re-checks whenever the engine changes.</p>
+      <figure><div class="frame plots"><canvas id="res-conv"></canvas><canvas id="res-box"></canvas></div><figcaption><b>Figure 11.3.</b> Left: median error to the best known value against evaluations, with the inter-quartile band. Right: distribution of final feasible values; the dashed line marks the best known value.</figcaption></figure>
+      <div id="res-table"></div><p class="note cyan" id="res-note">Best known value \(f^\star = -44.326801\). Source: Wales & Doye (1997), Cambridge Cluster Database.</p></section>
+<section id="solutions"><h2><span class="n">06</span>Best known solutions</h2><div class="tablewrap"><table class="data"><thead><tr><th>Source</th><th class="num">f</th><th class="num">x</th></tr></thead><tbody>
+      <tr><td>Wales & Doye (1997), Cambridge Cluster Database</td><td class="num">-44.326801</td><td class="num" style="white-space:normal">icosahedral coordinates (see lab)</td></tr>
+      
+      <tr><td>Atlas reference DE, best of 25 (seed 23)</td><td class="num">-19.18503049</td><td class="num" style="white-space:normal">—</td></tr></tbody></table></div>
+      <p>All values in this table were <strong>re-evaluated with the atlas engine</strong>, not copied. Where a published design vector, when re-evaluated, gives a value different from the one printed in its source, the computed value is shown.</p></section>
+<section id="variants"><h2><span class="n">07</span>Variants and pitfalls</h2><p>CEC 2011 uses 10 atoms (\(E^\star = -28.422532\)). Other common sizes are 38 (a truncated-octahedral global minimum that is notoriously hard to find) and 75. Related problems in the catalogue use the many-body Tersoff potential for silicon clusters (CEC 2011 problems 5 and 6).</p></section>
+<section id="implementation"><h2><span class="n">08</span>Implementation</h2><p>The reference implementation is a pure function in <a href="https://github.com/OWNER/optimization-benchmark-atlas/blob/main/assets/js/engine/problems.js"><code>assets/js/engine/problems.js</code></a>. It returns the objective, the inequality vector \(\mathbf g\) (feasible when \(\mathbf g \le 0\)) and the auxiliary physical quantities used by the visualisation:</p>
+<pre class="eq" style="font:13.5px/1.55 var(--mono)">import { PROBLEMS, evaluate } from './assets/js/engine/problems.js';
+const p = PROBLEMS['lennardjones'];
+const r = evaluate(p, x);
+// r.f, r.g, r.cv (total violation), r.aux</pre></section>
+<section id="references"><h2><span class="n">09</span>References</h2><ol class="refs"><li id="ref-ljones1924">Jones, J. E. (1924). On the determination of molecular fields. II. From the equation of state of a gas. <i>Proceedings of the Royal Society A</i>, 106(738), 463–477. <span class="doi">doi:10.1098/rspa.1924.0082</span></li><li id="ref-wales1997">Wales, D. J., & Doye, J. P. K. (1997). Global optimization by basin-hopping and the lowest energy structures of Lennard-Jones clusters containing up to 110 atoms. <i>Journal of Physical Chemistry A</i>, 101(28), 5111–5116. <span class="doi">doi:10.1021/jp970984n</span></li><li id="ref-das2010">Das, S., & Suganthan, P. N. (2010). <i>Problem definitions and evaluation criteria for CEC 2011 competition on testing evolutionary algorithms on real world optimization problems</i>. Technical report, Jadavpur University and Nanyang Technological University.</li></ol></section>
+  <p style="margin-top:50px;display:flex;justify-content:space-between;font:15px var(--sans)"><a href="eld3.html">← Economic load dispatch (3 units, valve-point)</a><a href="fmsynth.html">FM sound-wave parameter estimation →</a></p></article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <div><b style="color:var(--ink)">Real-World Optimization Benchmark Atlas</b><br>v1.11.0 · 2026 · Center of Real Time Computer Systems<br>Content CC BY 4.0 · Code MIT</div>
+  <div>Every number on this site is computed by the open engine in <code>assets/js/engine</code><br>and regression-tested in continuous integration.</div>
+  <div><a href="../about.html#cite">How to cite</a> · <a href="../methodology.html">Protocol</a> · <a href="../references.html">Bibliography</a></div>
+</div></footer>
+<script type="module" src="../assets/js/ui/problem-page.js"></script>
+</body></html>

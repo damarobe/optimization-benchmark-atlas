@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Euler–Bernoulli beam (continuous inertia) · Benchmark Atlas</title>
+<meta name="description" content="Choose the length, section area and normalised inertia of a cantilever to minimise its tip deflection plus a weight penalty. With a continuous inertia, the optimum lies at the stiffest section allowed.">
+<meta property="og:title" content="Euler–Bernoulli beam (continuous inertia)"><meta property="og:description" content="Choose the length, section area and normalised inertia of a cantilever to minimise its tip deflection plus a weight penalty. With a continuous inertia, the optimum lies at the stiffest section allowed."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0e13">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/atlas.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/site.js" data-base="../"></script>
+</head>
+<body data-problem="eulerbeam">
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="topbar"><div class="in">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0a640"/><stop offset="1" stop-color="#56c8dc"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="none" stroke="url(#lg)" stroke-width="1.6"/><path d="M5 22 Q11 6 16 15 T27 10" fill="none" stroke="#e9eef3" stroke-width="1.6"/><circle cx="16.3" cy="15.4" r="2.6" fill="#f0a640"/><path d="M4 16h24M16 4v24" stroke="#56c8dc" stroke-opacity=".35" stroke-width=".8"/></svg><span>Benchmark Atlas<small>real-world optimisation</small></span></a>
+  <nav class="nav" id="nav"><a href="../index.html">Atlas</a><a href="../problems/index.html" aria-current="page">Problems</a><a href="../methodology.html">Methodology</a><a href="../suites.html">Suites</a><a href="../glossary.html">Glossary</a><a href="../references.html">References</a><a href="../about.html">About</a></nav>
+  <div class="search"><input id="q" type="search" placeholder="Search problems, terms…" aria-label="Search"><div class="results" id="qr"></div></div>
+  <button class="menu-btn" id="menu" aria-label="Menu">☰</button>
+</div></header>
+<main id="main">
+
+<div class="wrap" style="padding-top:34px">
+  <div class="kicker">Structural · Problem 42 of 86</div>
+  <h1>Euler–Bernoulli beam (continuous inertia)</h1>
+  <p class="lede">Choose the length, section area and normalised inertia of a cantilever to minimise its tip deflection plus a weight penalty. With a continuous inertia, the optimum lies at the stiffest section allowed.</p>
+  <div class="chips"><span class="chip"><b>3</b> variables</span><span class="chip"><b>0</b> inequality constraints</span><span class="chip">continuous</span><span class="chip accent">f* = 932.16975</span><span class="chip">id <b>eulerbeam</b></span></div>
+  <div class="lab" id="lab" aria-label="Interactive 3-D lab"></div>
+  <p class="gap" style="margin-top:10px">Drag to orbit · scroll to zoom · right-drag to pan. Sliders change the design; choose one of eight optimisers and press <b>Optimise</b>, or <b>Compare all</b> to race them on the same seed and budget.</p>
+</div>
+<div class="layout wrap">
+  <nav class="toc" aria-label="Contents"><a href="#overview">Engineering context</a><a href="#formulation">Mathematical formulation</a><a href="#constraints">Structure of the problem</a><a href="#landscape">Why it is hard</a><a href="#results">Reference results</a><a href="#solutions">Best known solutions</a><a href="#variants">Variants and pitfalls</a><a href="#implementation">Implementation</a><a href="#references">References</a></nav>
+  <article class="article"><section id="overview"><h2><span class="n">01</span>Engineering context</h2><p>Cuesta-Ramirez and co-authors <sup class="cite">[<a href="#ref-cuesta2022">1</a>]</sup> built this test to compare Bayesian optimisers on mixed continuous and categorical inputs. A cantilever of length \(L\), section area \(S\) and normalised second moment of area \(\tilde I\) carries a tip load. The objective adds the tip deflection to a weight term proportional to \(L S\). BoCoDe has two versions. This article covers <code>EulerBernoulliBeamBending</code>, in which \(\tilde I\) is continuous on [0, 1]. The <a href="eulerbeammixed.html">catalogue version</a> draws the section from 12 real profiles.</p>
+<p>In the 3-D view the beam deflects under its load, with the deflection exaggerated. Its tint shows how much of the objective comes from deflection rather than weight.</p><p class="note cyan">Ported from <code>bocode/opt_problems/engineering/EulerBernoulliBeamBending.py</code> in BoCoDe <sup class="cite">[<a href="#ref-yu2026bocode">2</a>]</sup>. BoCoDe maximises \(-f\); the atlas minimises \(f\). At random points the atlas implementation agrees with the BoCoDe code to machine precision in \(f\) and in every \(g_i\).</p></section>
+<section id="formulation"><h2><span class="n">02</span>Mathematical formulation</h2><div class="eq">$$\min y = \frac{P L^3}{3 E S^2 \tilde I} + \alpha L S,\qquad L = 10 + 10 x_1,\quad S = 1 + x_2,\quad \tilde I = x_3,\qquad P = 600,\ E = 600,\ \alpha = 60$$
+$$0 \le x_1, x_2, x_3 \le 1$$</div><h3>Design variables</h3><div class="tablewrap"><table class="data"><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th class="num">Bounds</th><th>Type</th><th class="num">Best known</th></tr></thead><tbody><tr><td>\(x_1\)</td><td>normalised length, L = 10 + 10 x₁</td><td>–</td><td class="num">[0, 1]</td><td>continuous</td><td class="num">0</td></tr><tr><td>\(x_2\)</td><td>normalised section area, S = 1 + x₂</td><td>–</td><td class="num">[0, 1]</td><td>continuous</td><td class="num">0.03574417</td></tr><tr><td>\(\tilde I\)</td><td>normalised second moment of area</td><td>–</td><td class="num">[0, 1]</td><td>continuous</td><td class="num">1</td></tr></tbody></table></div></section>
+<section id="constraints"><h2><span class="n">03</span>Structure of the problem</h2><p>The deflection term falls with \(\tilde I\) and rises with \(L\), and the weight term rises with \(L\), so \(L = 10\) and \(\tilde I = 1\) at the optimum. The remaining one-dimensional problem has the stationary point \(S^3 = 2 P L^2 / (3 E \tilde I \alpha) = 10/9\). The optimum is therefore \(S = 1.035744\), \(x_2 = 0.035744\), <strong>y* = 932.16975</strong>, of which 310.72 is deflection and 621.45 weight.</p>
+<p>At \(\tilde I = 0\) the deflection is infinite. BoCoDe's code returns \(+\infty\) there. To keep the statistics and the heat map finite, the atlas returns \(10^9\) for such points; this changes no comparison between finite designs.</p></section>
+<section id="landscape"><h2><span class="n">04</span>Why it is hard</h2><p>BoCoDe lists \(y^\star = 1287.385\) at \(\tilde I = 0.380\) for this class. That is the optimum of the catalogue version, where 0.380 is the stiffest profile. With \(\tilde I\) continuous up to 1, the minimum is 932.17, 28 % lower, and an optimiser that stops at 1287 has failed rather than succeeded. Otherwise the problem is simple: monotone in two variables and convex in the third. It is a sanity check for bound handling, and its value lies in pairing it with the catalogue version. The reference DE runs reach 932.17 (median 932.17).</p><figure><div class="frame heatwrap"><div class="heatbox"><canvas id="heat" aria-label="Objective landscape slice"></canvas></div><div class="ctl"><label>Horizontal axis<select id="heat-i"></select></label><label>Vertical axis<select id="heat-j"></select></label><button class="btn" id="heat-redraw">Redraw at current design</button><p class="gap" style="margin-top:14px">Colour: objective (log-scaled, blue = low). Darkened, striped cells are infeasible. White ring: current design; amber triangle: best known. Click to move the design.</p></div></div><figcaption><b>Figure 42.2.</b> Two-dimensional slice of the objective through the current design. All other variables are held at their values in the lab panel.</figcaption></figure></section>
+<section id="results"><h2><span class="n">05</span>Reference results</h2><p>Every problem in the atlas is solved by the same reference algorithm, DE/rand/1/bin with Deb's feasibility rules, using 25 independent seeds (1..25) and a budget of 20,000 evaluations. The protocol is described in <a href="../methodology.html">Methodology</a>. These runs are not tuned and are not meant as a competitive result: they are a fixed, reproducible baseline that continuous integration re-checks whenever the engine changes.</p>
+      <figure><div class="frame plots"><canvas id="res-conv"></canvas><canvas id="res-box"></canvas></div><figcaption><b>Figure 42.3.</b> Left: median error to the best known value against evaluations, with the inter-quartile band. Right: distribution of final feasible values; the dashed line marks the best known value.</figcaption></figure>
+      <div id="res-table"></div><p class="note cyan" id="res-note">Best known value \(f^\star = 932.1697518\). Source: analytic (atlas): L and Ĩ at their bounds, S from the stationarity condition.</p></section>
+<section id="solutions"><h2><span class="n">06</span>Best known solutions</h2><div class="tablewrap"><table class="data"><thead><tr><th>Source</th><th class="num">f</th><th class="num">x</th></tr></thead><tbody>
+      <tr><td>analytic (atlas): L and Ĩ at their bounds, S from the stationarity condition</td><td class="num">932.1697518</td><td class="num" style="white-space:normal">(0, 0.03574417, 1)</td></tr>
+      
+      <tr><td>Atlas reference DE, best of 25 (seed 1)</td><td class="num">932.1697518</td><td class="num" style="white-space:normal">(2.88322e-17, 0.0357442, 1)</td></tr></tbody></table></div>
+      <p>All values in this table were <strong>re-evaluated with the atlas engine</strong>, not copied. Where a published design vector, when re-evaluated, gives a value different from the one printed in its source, the computed value is shown.</p></section>
+<section id="variants"><h2><span class="n">07</span>Variants and pitfalls</h2><p>In Cuesta-Ramirez et al., the inertia is a categorical variable with 12 levels, and the continuous relaxation over [0.08, 0.38] is used only to study relaxation strategies. To reproduce that relaxation, restrict \(\tilde I\) to [0.08, 0.38]; the optimum is then the catalogue's 1 286.97. The unit interval used by BoCoDe has no physical meaning: a normalised inertia of 1 is not a profile anyone makes.</p></section>
+<section id="implementation"><h2><span class="n">08</span>Implementation</h2><p>The reference implementation is a pure function in <a href="https://github.com/OWNER/optimization-benchmark-atlas/blob/main/assets/js/engine/problems.js"><code>assets/js/engine/problems.js</code></a>. It returns the objective, the inequality vector \(\mathbf g\) (feasible when \(\mathbf g \le 0\)) and the auxiliary physical quantities used by the visualisation:</p>
+<pre class="eq" style="font:13.5px/1.55 var(--mono)">import { PROBLEMS, evaluate } from './assets/js/engine/problems.js';
+const p = PROBLEMS['eulerbeam'];
+const r = evaluate(p, [0, 0.0357442, 1]);
+// r.f, r.g, r.cv (total violation), r.aux</pre></section>
+<section id="references"><h2><span class="n">09</span>References</h2><ol class="refs"><li id="ref-cuesta2022">Cuesta-Ramirez, J., Le Riche, R., Roustant, O., Perrin, G., Durantin, C., & Glière, A. (2022). A comparison of mixed-variables Bayesian optimization approaches. <i>Advanced Modeling and Simulation in Engineering Sciences</i>, 9, 6. <span class="doi">doi:10.1186/s40323-022-00218-8</span></li><li id="ref-yu2026bocode">Yu, R. T.-Y., Hatterer, C., Narayanan, A., Picard, C., & Ahmed, F. (2026). BOCoDe: engineering-centered benchmarking for Bayesian optimization. arXiv:2608.15073. Code: <a href="https://github.com/rosenyu304/BOCoDe">github.com/rosenyu304/BOCoDe</a> (MIT licence).</li><li id="ref-roustant2020">Roustant, O., Padonou, E., Deville, Y., Clément, A., Perrin, G., Giorla, J., & Wynn, H. (2020). Group kernels for Gaussian process metamodels with categorical inputs. <i>SIAM/ASA Journal on Uncertainty Quantification</i>, 8(2), 775–806. <span class="doi">doi:10.1137/18M1209386</span></li></ol></section>
+  <p style="margin-top:50px;display:flex;justify-content:space-between;font:15px var(--sans)"><a href="allison.html">← Allison coupled-system problem</a><a href="eulerbeammixed.html">Euler–Bernoulli beam (section catalogue) →</a></p></article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <div><b style="color:var(--ink)">Real-World Optimization Benchmark Atlas</b><br>v1.11.0 · 2026 · Center of Real Time Computer Systems<br>Content CC BY 4.0 · Code MIT</div>
+  <div>Every number on this site is computed by the open engine in <code>assets/js/engine</code><br>and regression-tested in continuous integration.</div>
+  <div><a href="../about.html#cite">How to cite</a> · <a href="../methodology.html">Protocol</a> · <a href="../references.html">Bibliography</a></div>
+</div></footer>
+<script type="module" src="../assets/js/ui/problem-page.js"></script>
+</body></html>

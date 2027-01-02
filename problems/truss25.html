@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>25-bar space truss (transmission tower) · Benchmark Atlas</title>
+<meta name="description" content="Size the eight member groups of the classic 25-bar transmission tower for minimum weight under two load cases, with stress limits that differ by group and a 0.35 in displacement limit.">
+<meta property="og:title" content="25-bar space truss (transmission tower)"><meta property="og:description" content="Size the eight member groups of the classic 25-bar transmission tower for minimum weight under two load cases, with stress limits that differ by group and a 0.35 in displacement limit."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0e13">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/atlas.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/site.js" data-base="../"></script>
+</head>
+<body data-problem="truss25">
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="topbar"><div class="in">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0a640"/><stop offset="1" stop-color="#56c8dc"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="none" stroke="url(#lg)" stroke-width="1.6"/><path d="M5 22 Q11 6 16 15 T27 10" fill="none" stroke="#e9eef3" stroke-width="1.6"/><circle cx="16.3" cy="15.4" r="2.6" fill="#f0a640"/><path d="M4 16h24M16 4v24" stroke="#56c8dc" stroke-opacity=".35" stroke-width=".8"/></svg><span>Benchmark Atlas<small>real-world optimisation</small></span></a>
+  <nav class="nav" id="nav"><a href="../index.html">Atlas</a><a href="../problems/index.html" aria-current="page">Problems</a><a href="../methodology.html">Methodology</a><a href="../suites.html">Suites</a><a href="../glossary.html">Glossary</a><a href="../references.html">References</a><a href="../about.html">About</a></nav>
+  <div class="search"><input id="q" type="search" placeholder="Search problems, terms…" aria-label="Search"><div class="results" id="qr"></div></div>
+  <button class="menu-btn" id="menu" aria-label="Menu">☰</button>
+</div></header>
+<main id="main">
+
+<div class="wrap" style="padding-top:34px">
+  <div class="kicker">Structural · Problem 21 of 86</div>
+  <h1>25-bar space truss (transmission tower)</h1>
+  <p class="lede">Size the eight member groups of the classic 25-bar transmission tower for minimum weight under two load cases, with stress limits that differ by group and a 0.35 in displacement limit.</p>
+  <div class="chips"><span class="chip"><b>8</b> variables</span><span class="chip"><b>86</b> inequality constraints</span><span class="chip">continuous</span><span class="chip accent">f* = 545.16271</span><span class="chip">id <b>truss25</b></span></div>
+  <div class="lab" id="lab" aria-label="Interactive 3-D lab"></div>
+  <p class="gap" style="margin-top:10px">Drag to orbit · scroll to zoom · right-drag to pan. Sliders change the design; choose one of eight optimisers and press <b>Optimise</b>, or <b>Compare all</b> to race them on the same seed and budget.</p>
+</div>
+<div class="layout wrap">
+  <nav class="toc" aria-label="Contents"><a href="#overview">Engineering context</a><a href="#formulation">Mathematical formulation</a><a href="#constraints">Constraints at the optimum</a><a href="#landscape">Why it is hard</a><a href="#results">Reference results</a><a href="#solutions">Best known solutions</a><a href="#variants">Variants and pitfalls</a><a href="#implementation">Implementation</a><a href="#references">References</a></nav>
+  <article class="article"><section id="overview"><h2><span class="n">01</span>Engineering context</h2><p>The 25-bar truss is a model of a small transmission tower: two top nodes carrying the lines, a square middle level and a square base, 200 in tall, with four supports on the ground. Its 25 members are linked into eight groups by symmetry, so the problem has eight design variables. Every evaluation solves a three-dimensional finite-element problem with 18 free degrees of freedom for each of the two load cases. In the 3-D view, members are coloured by stress relative to their own limit, displacements are exaggerated, and the toolbar switches between load cases.</p>
+<p>The atlas follows the two-load-case formulation used by Rajeev and Krishnamoorthy <sup class="cite">[<a href="#ref-rajeev1992">1</a>]</sup> and in the particle-swarm study of Schutte and Groenwold <sup class="cite">[<a href="#ref-schutte2003">2</a>]</sup>. The tension limit is 40 ksi for every member. Compression limits differ by group (from 6.759 ksi for the slender lower diagonals to 35.092 ksi for the short top members), reflecting buckling allowables computed for each group's slenderness. All nodal displacements are limited to ±0.35 in.</p></section>
+<section id="formulation"><h2><span class="n">02</span>Mathematical formulation</h2><div class="eq">$$\min_{\mathbf A} W = \rho \sum_{e=1}^{25} A_{k(e)} L_e\qquad \text{s.t. } \mathbf K(\mathbf A)\,\mathbf u_c = \mathbf F_c,\ c = 1, 2$$
+$$-\sigma^{C}_{k(e)} \le \sigma_{e,c} \le 40\ \text{ksi},\qquad |u_{i,c}| \le 0.35\ \text{in},\qquad 0.01 \le A_k \le 3.4\ \text{in}^2$$
+$$E = 10^4\ \text{ksi},\quad \rho = 0.1\ \text{lb/in}^3,\quad \boldsymbol\sigma^C = (35.092, 11.590, 17.305, 35.092, 35.092, 6.759, 6.959, 11.082)\ \text{ksi}$$</div><div class="tablewrap"><table class="data"><thead><tr><th>Load case</th><th>Node</th><th class="num">P<sub>x</sub></th><th class="num">P<sub>y</sub></th><th class="num">P<sub>z</sub> (kip)</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td class="num">1.0</td><td class="num">10.0</td><td class="num">−5.0</td></tr>
+<tr><td>1</td><td>2</td><td class="num">0</td><td class="num">10.0</td><td class="num">−5.0</td></tr>
+<tr><td>1</td><td>3</td><td class="num">0.5</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><td>1</td><td>6</td><td class="num">0.5</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><td>2</td><td>1</td><td class="num">0</td><td class="num">20.0</td><td class="num">−5.0</td></tr>
+<tr><td>2</td><td>2</td><td class="num">0</td><td class="num">−20.0</td><td class="num">−5.0</td></tr></tbody></table></div>
+<p class="gap">Groups: 1 = {1}; 2 = {2–5}; 3 = {6–9}; 4 = {10, 11}; 5 = {12, 13}; 6 = {14–17}; 7 = {18–21}; 8 = {22–25}. Node and member numbering follow the model above.</p><h3>Design variables</h3><div class="tablewrap"><table class="data"><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th class="num">Bounds</th><th>Type</th><th class="num">Best known</th></tr></thead><tbody><tr><td>\(A_{1}\)</td><td>area, member group 1</td><td>in²</td><td class="num">[0.01, 3.4]</td><td>continuous</td><td class="num">0.01</td></tr><tr><td>\(A_{2}\)</td><td>area, member group 2</td><td>in²</td><td class="num">[0.01, 3.4]</td><td>continuous</td><td class="num">1.987043</td></tr><tr><td>\(A_{3}\)</td><td>area, member group 3</td><td>in²</td><td class="num">[0.01, 3.4]</td><td>continuous</td><td class="num">2.993481</td></tr><tr><td>\(A_{4}\)</td><td>area, member group 4</td><td>in²</td><td class="num">[0.01, 3.4]</td><td>continuous</td><td class="num">0.01</td></tr><tr><td>\(A_{5}\)</td><td>area, member group 5</td><td>in²</td><td class="num">[0.01, 3.4]</td><td>continuous</td><td class="num">0.01</td></tr><tr><td>\(A_{6}\)</td><td>area, member group 6</td><td>in²</td><td class="num">[0.01, 3.4]</td><td>continuous</td><td class="num">0.6839619</td></tr><tr><td>\(A_{7}\)</td><td>area, member group 7</td><td>in²</td><td class="num">[0.01, 3.4]</td><td>continuous</td><td class="num">1.676891</td></tr><tr><td>\(A_{8}\)</td><td>area, member group 8</td><td>in²</td><td class="num">[0.01, 3.4]</td><td>continuous</td><td class="num">2.662141</td></tr></tbody></table></div></section>
+<section id="constraints"><h2><span class="n">03</span>Constraints at the optimum</h2><p>There are 86 constraints: 25 stresses and 18 displacement components for each of the two load cases. The lab panel shows the 12 most critical. At the optimum the horizontal (y) displacements of the two top nodes are at the 0.35 in limit in <em>both</em> load cases, and members 18 and 21 (group 7) reach their compression limit in load case 2. Groups 1, 4 and 5 drop to the minimum gauge: the top bar and the middle-level square carry almost nothing once the diagonals are sized.</p></section>
+<section id="landscape"><h2><span class="n">04</span>Why it is hard</h2><p>The problem is moderately sized but non-separable, and three bounds plus several constraints are active together. This is why it became the reference test for structural metaheuristics. The atlas reference DE reaches the literature value to about four significant digits within its budget.</p><figure><div class="frame heatwrap"><div class="heatbox"><canvas id="heat" aria-label="Objective landscape slice"></canvas></div><div class="ctl"><label>Horizontal axis<select id="heat-i"></select></label><label>Vertical axis<select id="heat-j"></select></label><button class="btn" id="heat-redraw">Redraw at current design</button><p class="gap" style="margin-top:14px">Colour: objective (log-scaled, blue = low). Darkened, striped cells are infeasible. White ring: current design; amber triangle: best known. Click to move the design.</p></div></div><figcaption><b>Figure 21.2.</b> Two-dimensional slice of the objective through the current design. All other variables are held at their values in the lab panel.</figcaption></figure></section>
+<section id="results"><h2><span class="n">05</span>Reference results</h2><p>Every problem in the atlas is solved by the same reference algorithm, DE/rand/1/bin with Deb's feasibility rules, using 25 independent seeds (1..25) and a budget of 50,000 evaluations. The protocol is described in <a href="../methodology.html">Methodology</a>. These runs are not tuned and are not meant as a competitive result: they are a fixed, reproducible baseline that continuous integration re-checks whenever the engine changes.</p>
+      <figure><div class="frame plots"><canvas id="res-conv"></canvas><canvas id="res-box"></canvas></div><figcaption><b>Figure 21.3.</b> Left: median error to the best known value against evaluations, with the inter-quartile band. Right: distribution of final feasible values; the dashed line marks the best known value.</figcaption></figure>
+      <div id="res-table"></div><p class="note cyan" id="res-note">Best known value \(f^\star = 545.1627102\). Source: Atlas DE, 120 000 evaluations; Schutte & Groenwold (2003) report 545.21 lb for the same model.</p></section>
+<section id="solutions"><h2><span class="n">06</span>Best known solutions</h2><div class="tablewrap"><table class="data"><thead><tr><th>Source</th><th class="num">f</th><th class="num">x</th></tr></thead><tbody>
+      <tr><td>Atlas DE, 120 000 evaluations; Schutte & Groenwold (2003) report 545.21 lb for the same model</td><td class="num">545.1627102</td><td class="num" style="white-space:normal">(0.01, 1.987043, 2.993481, 0.01, 0.01, 0.6839619, 1.676891, 2.662141)</td></tr>
+      
+      <tr><td>Atlas reference DE, best of 25 (seed 1)</td><td class="num">545.1627104</td><td class="num" style="white-space:normal">(0.01, 1.98704, 2.99349, 0.01, 0.01, 0.683954, 1.67689, 2.66215)</td></tr></tbody></table></div>
+      <p>All values in this table were <strong>re-evaluated with the atlas engine</strong>, not copied. Where a published design vector, when re-evaluated, gives a value different from the one printed in its source, the computed value is shown.</p></section>
+<section id="variants"><h2><span class="n">07</span>Variants and pitfalls</h2><p>A widely used single-load-case variant (loads of 1, −10, −10 kip at node 1 and similar, with a uniform ±40 ksi stress limit) has a much lower optimum (about 482 lb when solved with the atlas engine), so the two must never be compared. Discrete versions draw areas from a list of available sizes, and their optima are somewhat higher <sup class="cite">[<a href="#ref-rajeev1992">1</a>]</sup>.</p></section>
+<section id="implementation"><h2><span class="n">08</span>Implementation</h2><p>The reference implementation is a pure function in <a href="https://github.com/OWNER/optimization-benchmark-atlas/blob/main/assets/js/engine/problems.js"><code>assets/js/engine/problems.js</code></a>. It returns the objective, the inequality vector \(\mathbf g\) (feasible when \(\mathbf g \le 0\)) and the auxiliary physical quantities used by the visualisation:</p>
+<pre class="eq" style="font:13.5px/1.55 var(--mono)">import { PROBLEMS, evaluate } from './assets/js/engine/problems.js';
+const p = PROBLEMS['truss25'];
+const r = evaluate(p, x);
+// r.f, r.g, r.cv (total violation), r.aux</pre></section>
+<section id="references"><h2><span class="n">09</span>References</h2><ol class="refs"><li id="ref-rajeev1992">Rajeev, S., & Krishnamoorthy, C. S. (1992). Discrete optimization of structures using genetic algorithms. <i>Journal of Structural Engineering</i>, 118(5), 1233–1250.</li><li id="ref-schutte2003">Schutte, J. F., & Groenwold, A. A. (2003). Sizing design of truss structures using particle swarms. <i>Structural and Multidisciplinary Optimization</i>, 25(4), 261–269. <span class="doi">doi:10.1007/s00158-003-0316-5</span></li><li id="ref-haftka1992">Haftka, R. T., & Gürdal, Z. (1992). <i>Elements of Structural Optimization</i> (3rd ed.). Kluwer Academic, Dordrecht.</li></ol></section>
+  <p style="margin-top:50px;display:flex;justify-content:space-between;font:15px var(--sans)"><a href="carsideimpact.html">← Car side-impact design</a><a href="gascycle.html">Gas transmission compressor design →</a></p></article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <div><b style="color:var(--ink)">Real-World Optimization Benchmark Atlas</b><br>v1.11.0 · 2026 · Center of Real Time Computer Systems<br>Content CC BY 4.0 · Code MIT</div>
+  <div>Every number on this site is computed by the open engine in <code>assets/js/engine</code><br>and regression-tested in continuous integration.</div>
+  <div><a href="../about.html#cite">How to cite</a> · <a href="../methodology.html">Protocol</a> · <a href="../references.html">Bibliography</a></div>
+</div></footer>
+<script type="module" src="../assets/js/ui/problem-page.js"></script>
+</body></html>

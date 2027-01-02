@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reactor network design · Benchmark Atlas</title>
+<meta name="description" content="Size two continuous stirred-tank reactors in series to maximise the yield of an intermediate product under a volume budget, a small non-convex problem with a proven global optimum.">
+<meta property="og:title" content="Reactor network design"><meta property="og:description" content="Size two continuous stirred-tank reactors in series to maximise the yield of an intermediate product under a volume budget, a small non-convex problem with a proven global optimum."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0e13">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/atlas.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/site.js" data-base="../"></script>
+</head>
+<body data-problem="reactornetwork">
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="topbar"><div class="in">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0a640"/><stop offset="1" stop-color="#56c8dc"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="none" stroke="url(#lg)" stroke-width="1.6"/><path d="M5 22 Q11 6 16 15 T27 10" fill="none" stroke="#e9eef3" stroke-width="1.6"/><circle cx="16.3" cy="15.4" r="2.6" fill="#f0a640"/><path d="M4 16h24M16 4v24" stroke="#56c8dc" stroke-opacity=".35" stroke-width=".8"/></svg><span>Benchmark Atlas<small>real-world optimisation</small></span></a>
+  <nav class="nav" id="nav"><a href="../index.html">Atlas</a><a href="../problems/index.html" aria-current="page">Problems</a><a href="../methodology.html">Methodology</a><a href="../suites.html">Suites</a><a href="../glossary.html">Glossary</a><a href="../references.html">References</a><a href="../about.html">About</a></nav>
+  <div class="search"><input id="q" type="search" placeholder="Search problems, terms…" aria-label="Search"><div class="results" id="qr"></div></div>
+  <button class="menu-btn" id="menu" aria-label="Menu">☰</button>
+</div></header>
+<main id="main">
+
+<div class="wrap" style="padding-top:34px">
+  <div class="kicker">Process · Problem 23 of 86</div>
+  <h1>Reactor network design</h1>
+  <p class="lede">Size two continuous stirred-tank reactors in series to maximise the yield of an intermediate product under a volume budget, a small non-convex problem with a proven global optimum.</p>
+  <div class="chips"><span class="chip"><b>6</b> variables</span><span class="chip"><b>1</b> inequality constraints</span><span class="chip"><b>4</b> equality constraints</span><span class="chip">continuous</span><span class="chip accent">f* = -0.38881143</span><span class="chip">id <b>reactornetwork</b></span></div>
+  <div class="lab" id="lab" aria-label="Interactive 3-D lab"></div>
+  <p class="gap" style="margin-top:10px">Drag to orbit · scroll to zoom · right-drag to pan. Sliders change the design; choose one of eight optimisers and press <b>Optimise</b>, or <b>Compare all</b> to race them on the same seed and budget.</p>
+</div>
+<div class="layout wrap">
+  <nav class="toc" aria-label="Contents"><a href="#overview">Engineering context</a><a href="#formulation">Mathematical formulation</a><a href="#constraints">Constraints at the optimum</a><a href="#landscape">Why it is hard</a><a href="#results">Reference results</a><a href="#solutions">Best known solutions</a><a href="#variants">Variants and pitfalls</a><a href="#implementation">Implementation</a><a href="#references">References</a></nav>
+  <article class="article"><section id="overview"><h2><span class="n">01</span>Engineering context</h2><p>A feed of pure A (1 mol/L) passes through two continuous stirred-tank reactors (CSTRs) in series. In each reactor A is converted to the desired product B, and B degrades to an unwanted product C: the consecutive reaction \(A \to B \to C\). The rate constants differ slightly between the two reactors. The designer chooses the residence times \(\tau_1 = x_5\) and \(\tau_2 = x_6\). The objective is the concentration of B leaving the second reactor, \(x_4\). Reactor cost grows with the square root of the volume, so the budget is \(\sqrt{\tau_1} + \sqrt{\tau_2} \le 4\).</p>
+<p>The four equality constraints are the steady-state balances of A and B in each tank. They make the problem non-convex. Manousiouthakis and Sourlas <sup class="cite">[<a href="#ref-manousiouthakis1992">1</a>]</sup> introduced it, and Ryoo and Sahinidis <sup class="cite">[<a href="#ref-ryoo1995">2</a>]</sup> used it to demonstrate branch-and-reduce global optimisation. In the 3-D view, tank size is proportional to residence time, the liquid colour shows the concentration of B, and the impellers turn.</p></section>
+<section id="formulation"><h2><span class="n">02</span>Mathematical formulation</h2><div class="eq">$$\min_{\mathbf x} f = -x_4$$
+$$\begin{aligned}
+h_1 &= x_1 + k_1 x_1 x_5 - 1 = 0, & h_2 &= x_2 - x_1 + k_2 x_2 x_6 = 0,\\
+h_3 &= x_3 + x_1 + k_3 x_3 x_5 - 1 = 0, & h_4 &= x_4 - x_3 + x_2 - x_1 + k_4 x_4 x_6 = 0,
+\end{aligned}$$
+$$g = \sqrt{x_5} + \sqrt{x_6} - 4 \le 0,\qquad k_1 = 0.09755988,\ k_2 = 0.99\,k_1,\ k_3 = 0.0391908,\ k_4 = 0.9\,k_3$$
+$$0 \le x_1, \dots, x_4 \le 1,\qquad 10^{-5} \le x_5, x_6 \le 16$$</div><h3>Design variables</h3><div class="tablewrap"><table class="data"><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th class="num">Bounds</th><th>Type</th><th class="num">Best known</th></tr></thead><tbody><tr><td>\(x_1\)</td><td>concentration of A, reactor 1 outlet</td><td>mol/L</td><td class="num">[0, 1]</td><td>continuous</td><td class="num">0.7715159</td></tr><tr><td>\(x_2\)</td><td>concentration of A, reactor 2 outlet</td><td>mol/L</td><td class="num">[0, 1]</td><td>continuous</td><td class="num">0.5169925</td></tr><tr><td>\(x_3\)</td><td>concentration of B, reactor 1 outlet</td><td>mol/L</td><td class="num">[0, 1]</td><td>continuous</td><td class="num">0.2041921</td></tr><tr><td>\(x_4\)</td><td>concentration of B, reactor 2 outlet</td><td>mol/L</td><td class="num">[0, 1]</td><td>continuous</td><td class="num">0.3888114</td></tr><tr><td>\(x_5\)</td><td>residence time, reactor 1</td><td>s</td><td class="num">[1.000e-5, 16]</td><td>continuous</td><td class="num">3.035568</td></tr><tr><td>\(x_6\)</td><td>residence time, reactor 2</td><td>s</td><td class="num">[1.000e-5, 16]</td><td>continuous</td><td class="num">5.097263</td></tr></tbody></table></div></section>
+<section id="constraints"><h2><span class="n">03</span>Constraints at the optimum</h2><p>The balances can be solved in closed form for the concentrations: \(x_1 = 1/(1 + k_1\tau_1)\), \(x_2 = x_1/(1 + k_2\tau_2)\), \(x_3 = (1 - x_1)/(1 + k_3\tau_1)\) and \(x_4 = (x_3 - x_2 + x_1)/(1 + k_4\tau_2)\). The budget is active at the optimum, which leaves a single variable along \(\sqrt{\tau_1} + \sqrt{\tau_2} = 4\). The atlas maximises that 1-D function to machine precision and obtains \(x_4^\star = 0.388811434\) at \(\tau_1 = 3.0356\), \(\tau_2 = 5.0973\). This is the global optimum reported by Ryoo and Sahinidis <sup class="cite">[<a href="#ref-ryoo1995">2</a>]</sup>; the unit tests check it.</p></section>
+<section id="landscape"><h2><span class="n">04</span>Why it is hard</h2><p>The objective varies by less than 1 % over a wide range of reactor splits, and a local optimum sits near the boundary \(\tau_1 \to 0\) (one large reactor only). Values slightly different from the optimum circulate in the literature; when re-evaluated they turn out to be local optima or slightly infeasible points. With four equality constraints, stochastic optimisers rely on the CEC tolerance \(|h_j| \le 10^{-4}\), and that has a revealing side effect. The reference runs below reach a best value of -0.38906, which is <em>better</em> than the proven optimum. The optimiser has not discovered a new design: it is exploiting the slack in the balances. A relative gain of about 0.06 % is bought with mass-balance errors of 10⁻⁴ mol/L. Any claim to beat a known optimum on an equality-constrained problem should therefore report the equality residuals, not only the objective.</p><figure><div class="frame heatwrap"><div class="heatbox"><canvas id="heat" aria-label="Objective landscape slice"></canvas></div><div class="ctl"><label>Horizontal axis<select id="heat-i"></select></label><label>Vertical axis<select id="heat-j"></select></label><button class="btn" id="heat-redraw">Redraw at current design</button><p class="gap" style="margin-top:14px">Colour: objective (log-scaled, blue = low). Darkened, striped cells are infeasible. White ring: current design; amber triangle: best known. Click to move the design.</p></div></div><figcaption><b>Figure 23.2.</b> Two-dimensional slice of the objective through the current design. All other variables are held at their values in the lab panel.</figcaption></figure></section>
+<section id="results"><h2><span class="n">05</span>Reference results</h2><p>Every problem in the atlas is solved by the same reference algorithm, DE/rand/1/bin with Deb's feasibility rules, using 25 independent seeds (1..25) and a budget of 50,000 evaluations. The protocol is described in <a href="../methodology.html">Methodology</a>. These runs are not tuned and are not meant as a competitive result: they are a fixed, reproducible baseline that continuous integration re-checks whenever the engine changes.</p>
+      <figure><div class="frame plots"><canvas id="res-conv"></canvas><canvas id="res-box"></canvas></div><figcaption><b>Figure 23.3.</b> Left: median error to the best known value against evaluations, with the inter-quartile band. Right: distribution of final feasible values; the dashed line marks the best known value.</figcaption></figure>
+      <div id="res-table"></div><p class="note cyan" id="res-note">Best known value \(f^\star = -0.3888114343\). Source: Ryoo & Sahinidis (1995) global optimum; reproduced exactly by eliminating the balances (atlas).</p></section>
+<section id="solutions"><h2><span class="n">06</span>Best known solutions</h2><div class="tablewrap"><table class="data"><thead><tr><th>Source</th><th class="num">f</th><th class="num">x</th></tr></thead><tbody>
+      <tr><td>Ryoo & Sahinidis (1995) global optimum; reproduced exactly by eliminating the balances (atlas)</td><td class="num">-0.3888114343</td><td class="num" style="white-space:normal">(0.7715159, 0.5169925, 0.2041921, 0.3888114, 3.035568, 5.097263)</td></tr>
+      
+      <tr><td>Atlas reference DE, best of 25 (seed 14)</td><td class="num">-0.3890604788</td><td class="num" style="white-space:normal">(0.770254, 0.51697, 0.205261, 0.38906, 3.05606, 5.07066)</td></tr></tbody></table></div>
+      <p>All values in this table were <strong>re-evaluated with the atlas engine</strong>, not copied. Where a published design vector, when re-evaluated, gives a value different from the one printed in its source, the computed value is shown.</p></section>
+<section id="variants"><h2><span class="n">07</span>Variants and pitfalls</h2><p>The local optimum at the boundary \(\tau_1 \to 0\) is worth knowing: there \(x_4 = 0.388102\), only 0.2 % below the global value, so it is easily mistaken for the solution. A local solver started near small \(\tau_1\) lands there; the atlas's own first SQP check did. The problem also appears in CEC 2020 as RC04 <sup class="cite">[<a href="#ref-kumar2020">3</a>]</sup>; check its constants and bounds against those above before comparing values.</p></section>
+<section id="implementation"><h2><span class="n">08</span>Implementation</h2><p>The reference implementation is a pure function in <a href="https://github.com/OWNER/optimization-benchmark-atlas/blob/main/assets/js/engine/problems.js"><code>assets/js/engine/problems.js</code></a>. It returns the objective, the inequality vector \(\mathbf g\) (feasible when \(\mathbf g \le 0\)) and the auxiliary physical quantities used by the visualisation:</p>
+<pre class="eq" style="font:13.5px/1.55 var(--mono)">import { PROBLEMS, evaluate } from './assets/js/engine/problems.js';
+const p = PROBLEMS['reactornetwork'];
+const r = evaluate(p, [0.771516, 0.516992, 0.204192, 0.388811, 3.03557, 5.09726]);
+// r.f, r.g, r.cv (total violation), r.aux</pre></section>
+<section id="references"><h2><span class="n">09</span>References</h2><ol class="refs"><li id="ref-manousiouthakis1992">Manousiouthakis, V., & Sourlas, D. (1992). A global optimization approach to rationally constrained rational programming. <i>Chemical Engineering Communications</i>, 115(1), 127–147.</li><li id="ref-ryoo1995">Ryoo, H. S., & Sahinidis, N. V. (1995). Global optimization of nonconvex NLPs and MINLPs with applications in process design. <i>Computers &amp; Chemical Engineering</i>, 19(5), 551–566.</li><li id="ref-kumar2020">Kumar, A., Wu, G., Ali, M. Z., Mallipeddi, R., Suganthan, P. N., & Das, S. (2020). A test-suite of non-convex constrained optimization problems from the real-world and some baseline results. <i>Swarm and Evolutionary Computation</i>, 56, 100693. <span class="doi">doi:10.1016/j.swevo.2020.100693</span></li></ol></section>
+  <p style="margin-top:50px;display:flex;justify-content:space-between;font:15px var(--sans)"><a href="gascycle.html">← Gas transmission compressor design</a><a href="truss17.html">17-bar planar truss →</a></p></article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <div><b style="color:var(--ink)">Real-World Optimization Benchmark Atlas</b><br>v1.11.0 · 2026 · Center of Real Time Computer Systems<br>Content CC BY 4.0 · Code MIT</div>
+  <div>Every number on this site is computed by the open engine in <code>assets/js/engine</code><br>and regression-tested in continuous integration.</div>
+  <div><a href="../about.html#cite">How to cite</a> · <a href="../methodology.html">Protocol</a> · <a href="../references.html">Bibliography</a></div>
+</div></footer>
+<script type="module" src="../assets/js/ui/problem-page.js"></script>
+</body></html>

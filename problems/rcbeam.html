@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reinforced concrete beam · Benchmark Atlas</title>
+<meta name="description" content="Choose the steel area, width and depth of a simply supported reinforced-concrete beam for minimum cost: a small mixed-discrete problem in which the bar catalogue decides the optimum.">
+<meta property="og:title" content="Reinforced concrete beam"><meta property="og:description" content="Choose the steel area, width and depth of a simply supported reinforced-concrete beam for minimum cost: a small mixed-discrete problem in which the bar catalogue decides the optimum."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0e13">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/atlas.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/site.js" data-base="../"></script>
+</head>
+<body data-problem="rcbeam">
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="topbar"><div class="in">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0a640"/><stop offset="1" stop-color="#56c8dc"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="none" stroke="url(#lg)" stroke-width="1.6"/><path d="M5 22 Q11 6 16 15 T27 10" fill="none" stroke="#e9eef3" stroke-width="1.6"/><circle cx="16.3" cy="15.4" r="2.6" fill="#f0a640"/><path d="M4 16h24M16 4v24" stroke="#56c8dc" stroke-opacity=".35" stroke-width=".8"/></svg><span>Benchmark Atlas<small>real-world optimisation</small></span></a>
+  <nav class="nav" id="nav"><a href="../index.html">Atlas</a><a href="../problems/index.html" aria-current="page">Problems</a><a href="../methodology.html">Methodology</a><a href="../suites.html">Suites</a><a href="../glossary.html">Glossary</a><a href="../references.html">References</a><a href="../about.html">About</a></nav>
+  <div class="search"><input id="q" type="search" placeholder="Search problems, terms…" aria-label="Search"><div class="results" id="qr"></div></div>
+  <button class="menu-btn" id="menu" aria-label="Menu">☰</button>
+</div></header>
+<main id="main">
+
+<div class="wrap" style="padding-top:34px">
+  <div class="kicker">Structural · Problem 32 of 86</div>
+  <h1>Reinforced concrete beam</h1>
+  <p class="lede">Choose the steel area, width and depth of a simply supported reinforced-concrete beam for minimum cost: a small mixed-discrete problem in which the bar catalogue decides the optimum.</p>
+  <div class="chips"><span class="chip"><b>3</b> variables</span><span class="chip"><b>2</b> inequality constraints</span><span class="chip">mixed discrete–continuous</span><span class="chip accent">f* = 359.208</span><span class="chip">id <b>rcbeam</b></span></div>
+  <div class="lab" id="lab" aria-label="Interactive 3-D lab"></div>
+  <p class="gap" style="margin-top:10px">Drag to orbit · scroll to zoom · right-drag to pan. Sliders change the design; choose one of eight optimisers and press <b>Optimise</b>, or <b>Compare all</b> to race them on the same seed and budget.</p>
+</div>
+<div class="layout wrap">
+  <nav class="toc" aria-label="Contents"><a href="#overview">Engineering context</a><a href="#formulation">Mathematical formulation</a><a href="#constraints">Constraints at the optimum</a><a href="#landscape">Why it is hard</a><a href="#results">Reference results</a><a href="#solutions">Best known solutions</a><a href="#variants">Variants and pitfalls</a><a href="#implementation">Implementation</a><a href="#references">References</a></nav>
+  <article class="article"><section id="overview"><h2><span class="n">01</span>Engineering context</h2><p>A simply supported reinforced-concrete beam must carry its design moment. The designer chooses the area of tension reinforcement \(A_s\) from a catalogue of available bar combinations, the section width \(b\) (an integer number of inches) and the depth \(h\). Concrete and steel are priced per unit volume, so the cost is linear in \(A_s\) and in the concrete area \(b h\). Two constraints apply: a proportion limit on the section, and the ultimate-strength requirement that the flexural capacity of the reinforced section must exceed the factored design moment. The problem comes from Liebman, Khachaturian and Chanaratna <sup class="cite">[<a href="#ref-liebman1981">1</a>]</sup>; Amir and Hasegawa <sup class="cite">[<a href="#ref-amir1989">2</a>]</sup> made it a standard mixed-discrete test.</p>
+<p>The 3-D view shows the beam with a translucent concrete body, revealing the tension bars (drawn as 0.79 in² #8 bars) and the stirrups. The section depth is exaggerated twice so that the bars are visible. The bars are coloured by the ratio of the design moment to the capacity.</p></section>
+<section id="formulation"><h2><span class="n">02</span>Mathematical formulation</h2><div class="eq">$$\min f = 29.4\,A_s + 0.6\,b\,h$$
+$$g_1 = \frac{b}{h} - 4 \le 0,\qquad g_2 = 180 + 7.375\,\frac{A_s^2}{h} - A_s\, b \le 0$$
+$$A_s \in \{6.0, 6.16, 6.32, 6.6, 7.0, 7.11, 7.2, 7.8, 7.9, 8.0, 8.4, 8.69, 9.0, 9.48, 10.0, 10.27, 11.0, 11.06, 11.85, 12.0, 13.0, 14.0, 15.0\},\quad b \in \{28, \dots, 40\},\quad 5 \le h \le 10$$</div><h3>Design variables</h3><div class="tablewrap"><table class="data"><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th class="num">Bounds</th><th>Type</th><th class="num">Best known</th></tr></thead><tbody><tr><td>\(A_s\)</td><td>area of reinforcement</td><td>in²</td><td class="num">[6, 15]</td><td>{6, 6.16, 6.32, 6.6, 7, 7.11, 7.2, 7.8, 7.9, 8, 8.4, 8.69, 9, 9.48, 10, 10.27, 11, 11.06, 11.85, 12, 13, 14, 15}</td><td class="num">6.32</td></tr><tr><td>\(b\)</td><td>section width</td><td>in</td><td class="num">[28, 40]</td><td>integer</td><td class="num">34</td></tr><tr><td>\(h\)</td><td>section depth</td><td>in</td><td class="num">[5, 10]</td><td>continuous</td><td class="num">8.5</td></tr></tbody></table></div></section>
+<section id="constraints"><h2><span class="n">03</span>Constraints at the optimum</h2><p>Both constraints are active at the optimum, \(A_s = 6.32\), \(b = 34\), \(h = 8.5\), with cost 359.208. The proportion limit fixes \(h = b/4\). The strength constraint has only 0.22 units of slack, the smallest margin that the discrete bar sizes allow. The atlas's unit tests confirm this optimum by enumerating every bar area and width.</p></section>
+<section id="landscape"><h2><span class="n">04</span>Why it is hard</h2><p>The interesting feature is the effect of discreteness. If the steel area were continuous, the optimum would be \(A_s = 6.310\) with cost 358.923, so the bar catalogue costs 0.08 %. Because \(f\) increases with \(A_s\), an optimiser that treats \(A_s\) as continuous and rounds afterwards can easily round to an infeasible design, or round up past 6.32 to the much more expensive 6.6. The landscape slice over \((A_s, b)\) below shows the staircase structure.</p><figure><div class="frame heatwrap"><div class="heatbox"><canvas id="heat" aria-label="Objective landscape slice"></canvas></div><div class="ctl"><label>Horizontal axis<select id="heat-i"></select></label><label>Vertical axis<select id="heat-j"></select></label><button class="btn" id="heat-redraw">Redraw at current design</button><p class="gap" style="margin-top:14px">Colour: objective (log-scaled, blue = low). Darkened, striped cells are infeasible. White ring: current design; amber triangle: best known. Click to move the design.</p></div></div><figcaption><b>Figure 32.2.</b> Two-dimensional slice of the objective through the current design. All other variables are held at their values in the lab panel.</figcaption></figure></section>
+<section id="results"><h2><span class="n">05</span>Reference results</h2><p>Every problem in the atlas is solved by the same reference algorithm, DE/rand/1/bin with Deb's feasibility rules, using 25 independent seeds (1..25) and a budget of 20,000 evaluations. The protocol is described in <a href="../methodology.html">Methodology</a>. These runs are not tuned and are not meant as a competitive result: they are a fixed, reproducible baseline that continuous integration re-checks whenever the engine changes.</p>
+      <figure><div class="frame plots"><canvas id="res-conv"></canvas><canvas id="res-box"></canvas></div><figcaption><b>Figure 32.3.</b> Left: median error to the best known value against evaluations, with the inter-quartile band. Right: distribution of final feasible values; the dashed line marks the best known value.</figcaption></figure>
+      <div id="res-table"></div><p class="note cyan" id="res-note">Best known value \(f^\star = 359.208\). Source: Amir & Hasegawa (1989); re-derived by the atlas by enumeration.</p></section>
+<section id="solutions"><h2><span class="n">06</span>Best known solutions</h2><div class="tablewrap"><table class="data"><thead><tr><th>Source</th><th class="num">f</th><th class="num">x</th></tr></thead><tbody>
+      <tr><td>Amir & Hasegawa (1989); re-derived by the atlas by enumeration</td><td class="num">359.208</td><td class="num" style="white-space:normal">(6.32, 34, 8.5)</td></tr>
+      
+      <tr><td>Atlas reference DE, best of 25 (seed 1)</td><td class="num">359.208</td><td class="num" style="white-space:normal">(6.32, 34, 8.5)</td></tr></tbody></table></div>
+      <p>All values in this table were <strong>re-evaluated with the atlas engine</strong>, not copied. Where a published design vector, when re-evaluated, gives a value different from the one printed in its source, the computed value is shown.</p></section>
+<section id="variants"><h2><span class="n">07</span>Variants and pitfalls</h2><p>Published versions differ in the length and content of the bar catalogue. The optimum depends only on the values near 6.32, which are common to all versions the atlas has checked. Some papers treat \(b\) as continuous, which lowers the cost slightly. The proportions in this benchmark (a wide, shallow section) follow the original problem's variable definitions; they should not be read as a recommended beam shape.</p></section>
+<section id="implementation"><h2><span class="n">08</span>Implementation</h2><p>The reference implementation is a pure function in <a href="https://github.com/OWNER/optimization-benchmark-atlas/blob/main/assets/js/engine/problems.js"><code>assets/js/engine/problems.js</code></a>. It returns the objective, the inequality vector \(\mathbf g\) (feasible when \(\mathbf g \le 0\)) and the auxiliary physical quantities used by the visualisation:</p>
+<pre class="eq" style="font:13.5px/1.55 var(--mono)">import { PROBLEMS, evaluate } from './assets/js/engine/problems.js';
+const p = PROBLEMS['rcbeam'];
+const r = evaluate(p, [6.32, 34, 8.5]);
+// r.f, r.g, r.cv (total violation), r.aux</pre></section>
+<section id="references"><h2><span class="n">09</span>References</h2><ol class="refs"><li id="ref-liebman1981">Liebman, J. S., Khachaturian, N., & Chanaratna, V. (1981). Discrete structural optimization. <i>Journal of the Structural Division</i>, 107(11), 2177–2197.</li><li id="ref-amir1989">Amir, H. M., & Hasegawa, T. (1989). Nonlinear mixed-discrete structural optimization. <i>Journal of Structural Engineering</i>, 115(3), 626–646.</li></ol></section>
+  <p style="margin-top:50px;display:flex;justify-content:space-between;font:15px var(--sans)"><a href="tersoffc.html">← Tersoff silicon cluster, Si(C) potential (10 atoms)</a><a href="helicalspring.html">Helical compression spring (mixed) →</a></p></article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <div><b style="color:var(--ink)">Real-World Optimization Benchmark Atlas</b><br>v1.11.0 · 2026 · Center of Real Time Computer Systems<br>Content CC BY 4.0 · Code MIT</div>
+  <div>Every number on this site is computed by the open engine in <code>assets/js/engine</code><br>and regression-tested in continuous integration.</div>
+  <div><a href="../about.html#cite">How to cite</a> · <a href="../methodology.html">Protocol</a> · <a href="../references.html">Bibliography</a></div>
+</div></footer>
+<script type="module" src="../assets/js/ui/problem-page.js"></script>
+</body></html>

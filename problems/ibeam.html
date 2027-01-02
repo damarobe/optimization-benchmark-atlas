@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I-beam vertical deflection · Benchmark Atlas</title>
+<meta name="description" content="Proportion an I-section beam to minimise its midspan deflection under a fixed cross-sectional area and a bending-stress limit.">
+<meta property="og:title" content="I-beam vertical deflection"><meta property="og:description" content="Proportion an I-section beam to minimise its midspan deflection under a fixed cross-sectional area and a bending-stress limit."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0e13">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/atlas.css">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js","three/addons/":"../assets/vendor/three/addons/"}}</script>
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/site.js" data-base="../"></script>
+</head>
+<body data-problem="ibeam">
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="topbar"><div class="in">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0a640"/><stop offset="1" stop-color="#56c8dc"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="none" stroke="url(#lg)" stroke-width="1.6"/><path d="M5 22 Q11 6 16 15 T27 10" fill="none" stroke="#e9eef3" stroke-width="1.6"/><circle cx="16.3" cy="15.4" r="2.6" fill="#f0a640"/><path d="M4 16h24M16 4v24" stroke="#56c8dc" stroke-opacity=".35" stroke-width=".8"/></svg><span>Benchmark Atlas<small>real-world optimisation</small></span></a>
+  <nav class="nav" id="nav"><a href="../index.html">Atlas</a><a href="../problems/index.html" aria-current="page">Problems</a><a href="../methodology.html">Methodology</a><a href="../suites.html">Suites</a><a href="../glossary.html">Glossary</a><a href="../references.html">References</a><a href="../about.html">About</a></nav>
+  <div class="search"><input id="q" type="search" placeholder="Search problems, terms…" aria-label="Search"><div class="results" id="qr"></div></div>
+  <button class="menu-btn" id="menu" aria-label="Menu">☰</button>
+</div></header>
+<main id="main">
+
+<div class="wrap" style="padding-top:34px">
+  <div class="kicker">Structural · Problem 18 of 86</div>
+  <h1>I-beam vertical deflection</h1>
+  <p class="lede">Proportion an I-section beam to minimise its midspan deflection under a fixed cross-sectional area and a bending-stress limit.</p>
+  <div class="chips"><span class="chip"><b>4</b> variables</span><span class="chip"><b>2</b> inequality constraints</span><span class="chip">continuous</span><span class="chip accent">f* = 0.013074119</span><span class="chip">id <b>ibeam</b></span></div>
+  <div class="lab" id="lab" aria-label="Interactive 3-D lab"></div>
+  <p class="gap" style="margin-top:10px">Drag to orbit · scroll to zoom · right-drag to pan. Sliders change the design; choose one of eight optimisers and press <b>Optimise</b>, or <b>Compare all</b> to race them on the same seed and budget.</p>
+</div>
+<div class="layout wrap">
+  <nav class="toc" aria-label="Contents"><a href="#overview">Engineering context</a><a href="#formulation">Mathematical formulation</a><a href="#constraints">Constraints at the optimum</a><a href="#landscape">Why it is hard</a><a href="#results">Reference results</a><a href="#solutions">Best known solutions</a><a href="#variants">Variants and pitfalls</a><a href="#implementation">Implementation</a><a href="#references">References</a></nav>
+  <article class="article"><section id="overview"><h2><span class="n">01</span>Engineering context</h2><p>A simply supported beam of span 200 cm carries a vertical point load \(P = 600\) kN at midspan, together with a lateral load \(Q = 50\) kN. The designer chooses the flange width \(b\), the overall height \(h\), the web thickness \(t_w\) and the flange thickness \(t_f\). The objective is the midspan deflection \(\delta = PL^3/(48 E I)\), which with \(E = 2\times10^4\) kN/cm² reduces to \(5000/I\). Here \(I\) is the second moment of area about the strong axis. The problem was popularised as a structural benchmark by Gandomi, Yang and Alavi <sup class="cite">[<a href="#ref-gandomi2013">1</a>]</sup>.</p>
+<p>Two constraints apply: the cross-sectional area (a proxy for weight) may not exceed 300 cm², and the combined bending stress from the vertical and lateral loads may not exceed 6 kN/cm². The 3-D view shows the beam bending under load (exaggerated), with the I-section to scale. The colour is the vertical bending stress, which is largest at the flanges near midspan.</p></section>
+<section id="formulation"><h2><span class="n">02</span>Mathematical formulation</h2><div class="eq">$$\min_{b,h,t_w,t_f} f = \frac{5000}{\frac{t_w (h - 2 t_f)^3}{12} + \frac{b t_f^3}{6} + 2 b t_f\left(\frac{h - t_f}{2}\right)^2}$$
+$$g_1 = 2 b t_f + t_w (h - 2 t_f) - 300 \le 0$$
+$$g_2 = \frac{18 h \times 10^4}{t_w (h - 2t_f)^3 + 2 b t_f\,(4 t_f^2 + 3h(h - 2t_f))} + \frac{15 b \times 10^3}{(h - 2t_f)\,t_w^3 + 2 t_f\, b^3} - 6 \le 0$$
+$$10 \le b \le 50,\quad 10 \le h \le 80,\quad 0.9 \le t_w, t_f \le 5\ \text{(cm)}$$</div><h3>Design variables</h3><div class="tablewrap"><table class="data"><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th class="num">Bounds</th><th>Type</th><th class="num">Best known</th></tr></thead><tbody><tr><td>\(b\)</td><td>flange width</td><td>cm</td><td class="num">[10, 50]</td><td>continuous</td><td class="num">50</td></tr><tr><td>\(h\)</td><td>section height</td><td>cm</td><td class="num">[10, 80]</td><td>continuous</td><td class="num">80</td></tr><tr><td>\(t_w\)</td><td>web thickness</td><td>cm</td><td class="num">[0.9, 5]</td><td>continuous</td><td class="num">0.9</td></tr><tr><td>\(t_f\)</td><td>flange thickness</td><td>cm</td><td class="num">[0.9, 5]</td><td>continuous</td><td class="num">2.321792</td></tr></tbody></table></div></section>
+<section id="constraints"><h2><span class="n">03</span>Constraints at the optimum</h2><p>At the optimum the area constraint is active and the stress constraint is at 74 % utilisation. Three bounds are also active: \(b = 50\) and \(h = 80\) at their upper limits and \(t_w = 0.9\) at its lower limit. The material is pushed as far from the neutral axis as the box allows, and the remaining area goes into the flanges: \(t_f\) is the one free variable, set by the area limit.</p></section>
+<section id="landscape"><h2><span class="n">04</span>Why it is hard</h2><p>The problem is easy once you recognise that it is a corner solution: three of the four variables sit on bounds. It is mainly a test of bound handling. Optimisers that keep their populations strictly inside the box, or use reflection without allowing points on the boundary, stall a little short of the optimum.</p><figure><div class="frame heatwrap"><div class="heatbox"><canvas id="heat" aria-label="Objective landscape slice"></canvas></div><div class="ctl"><label>Horizontal axis<select id="heat-i"></select></label><label>Vertical axis<select id="heat-j"></select></label><button class="btn" id="heat-redraw">Redraw at current design</button><p class="gap" style="margin-top:14px">Colour: objective (log-scaled, blue = low). Darkened, striped cells are infeasible. White ring: current design; amber triangle: best known. Click to move the design.</p></div></div><figcaption><b>Figure 18.2.</b> Two-dimensional slice of the objective through the current design. All other variables are held at their values in the lab panel.</figcaption></figure></section>
+<section id="results"><h2><span class="n">05</span>Reference results</h2><p>Every problem in the atlas is solved by the same reference algorithm, DE/rand/1/bin with Deb's feasibility rules, using 25 independent seeds (1..25) and a budget of 20,000 evaluations. The protocol is described in <a href="../methodology.html">Methodology</a>. These runs are not tuned and are not meant as a competitive result: they are a fixed, reproducible baseline that continuous integration re-checks whenever the engine changes.</p>
+      <figure><div class="frame plots"><canvas id="res-conv"></canvas><canvas id="res-box"></canvas></div><figcaption><b>Figure 18.3.</b> Left: median error to the best known value against evaluations, with the inter-quartile band. Right: distribution of final feasible values; the dashed line marks the best known value.</figcaption></figure>
+      <div id="res-table"></div><p class="note cyan" id="res-note">Best known value \(f^\star = 0.01307411891\). Source: Gandomi, Yang & Alavi (2013).</p></section>
+<section id="solutions"><h2><span class="n">06</span>Best known solutions</h2><div class="tablewrap"><table class="data"><thead><tr><th>Source</th><th class="num">f</th><th class="num">x</th></tr></thead><tbody>
+      <tr><td>Gandomi, Yang & Alavi (2013)</td><td class="num">0.01307411891</td><td class="num" style="white-space:normal">(50, 80, 0.9, 2.321792)</td></tr>
+      
+      <tr><td>Atlas reference DE, best of 25 (seed 1)</td><td class="num">0.01307411891</td><td class="num" style="white-space:normal">(50, 80, 0.9, 2.32179)</td></tr></tbody></table></div>
+      <p>All values in this table were <strong>re-evaluated with the atlas engine</strong>, not copied. Where a published design vector, when re-evaluated, gives a value different from the one printed in its source, the computed value is shown.</p></section>
+<section id="variants"><h2><span class="n">07</span>Variants and pitfalls</h2><p>Some papers maximise \(I\) instead of minimising \(5000/I\), or report the deflection in millimetres. The atlas uses the form of Gandomi et al., for which \(f^\star = 0.0130741\).</p></section>
+<section id="implementation"><h2><span class="n">08</span>Implementation</h2><p>The reference implementation is a pure function in <a href="https://github.com/OWNER/optimization-benchmark-atlas/blob/main/assets/js/engine/problems.js"><code>assets/js/engine/problems.js</code></a>. It returns the objective, the inequality vector \(\mathbf g\) (feasible when \(\mathbf g \le 0\)) and the auxiliary physical quantities used by the visualisation:</p>
+<pre class="eq" style="font:13.5px/1.55 var(--mono)">import { PROBLEMS, evaluate } from './assets/js/engine/problems.js';
+const p = PROBLEMS['ibeam'];
+const r = evaluate(p, [50, 80, 0.9, 2.32179]);
+// r.f, r.g, r.cv (total violation), r.aux</pre></section>
+<section id="references"><h2><span class="n">09</span>References</h2><ol class="refs"><li id="ref-gandomi2013">Gandomi, A. H., Yang, X.-S., & Alavi, A. H. (2013). Cuckoo search algorithm: a metaheuristic approach to solve structural optimization problems. <i>Engineering with Computers</i>, 29(1), 17–35. <span class="doi">doi:10.1007/s00366-011-0241-y</span></li></ol></section>
+  <p style="margin-top:50px;display:flex;justify-content:space-between;font:15px var(--sans)"><a href="tubularcolumn.html">← Tubular column design</a><a href="haverly.html">Haverly's pooling problem →</a></p></article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <div><b style="color:var(--ink)">Real-World Optimization Benchmark Atlas</b><br>v1.11.0 · 2026 · Center of Real Time Computer Systems<br>Content CC BY 4.0 · Code MIT</div>
+  <div>Every number on this site is computed by the open engine in <code>assets/js/engine</code><br>and regression-tested in continuous integration.</div>
+  <div><a href="../about.html#cite">How to cite</a> · <a href="../methodology.html">Protocol</a> · <a href="../references.html">Bibliography</a></div>
+</div></footer>
+<script type="module" src="../assets/js/ui/problem-page.js"></script>
+</body></html>
